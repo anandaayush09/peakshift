@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t smartmeters .
+      - name: Lint
+        run: docker run --rm smartmeters ruff check --no-cache .
+      - name: Format
+        run: docker run --rm smartmeters ruff format --check --no-cache .
+      - name: Test
+        run: docker run --rm smartmeters
