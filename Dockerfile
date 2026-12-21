@@ -8,7 +8,7 @@ RUN apt-get update \
 
 COPY --from=ghcr.io/astral-sh/uv:0.12.13 /uv /usr/local/bin/uv
 
-RUN useradd --create-home app && mkdir -p /work /opt/venv && chown app:app /work /opt/venv
+RUN useradd --create-home app && mkdir -p /work /opt/venv /scratch && chown app:app /work /opt/venv /scratch
 USER app
 WORKDIR /work
 

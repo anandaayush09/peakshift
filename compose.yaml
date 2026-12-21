@@ -5,3 +5,9 @@ services:
     volumes:
       - .:/work
       - ./data:/data
+      # Large working files live in a volume inside the Docker VM. Reading the 8.5 GB CSV through
+      # the Windows file share failed with "Input/output error".
+      - scratch:/scratch
+
+volumes:
+  scratch:

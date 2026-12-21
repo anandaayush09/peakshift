@@ -1,0 +1,31 @@
+{
+  "extract_seconds": 288.3,
+  "csv_rows": 167932474,
+  "kwh_null_literal": 5560,
+  "kwh_unparsed_other": 0,
+  "ts_unparsed": 0,
+  "parquet_rows": 167932474,
+  "rows_match": true,
+  "rows_by_group_year": {
+    "Std|2011": 338964,
+    "Std|2012": 48463988,
+    "Std|2013": 74195475,
+    "Std|2014": 11150276,
+    "ToU|2011": 60776,
+    "ToU|2012": 11946072,
+    "ToU|2013": 18892362,
+    "ToU|2014": 2884561
+  },
+  "key_duplicates": 115453,
+  "exact_duplicates": 115453,
+  "parquet_bytes": 505315797,
+  "csv_bytes": 8542818238,
+  "check_seconds": 3864.9,
+  "count_raw_seconds": 1138.6,
+  "write_seconds": 2691.2,
+  "container_peak_bytes": 3283517440,
+  "vm_total_bytes": 3921321984,
+  "cpus": 8,
+  "spark_version": "4.3.0",
+  "python": "3.12.16"
+}
