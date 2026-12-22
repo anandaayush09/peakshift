@@ -1,0 +1,102 @@
+table fact_group_halfhour
+	lineageTag: 585caf03-01d6-4030-bf3b-8ddcd8496e61
+
+	measure 'Reading count' = SUM ( fact_group_halfhour[readings] )
+		formatString: #,0
+		lineageTag: e2b9ed7e-b8c2-460c-a7b6-13f4cc813b3f
+
+	measure 'Total kWh' = SUM ( fact_group_halfhour[sum_kwh] )
+		formatString: #,0.000
+		lineageTag: 294c8b59-7975-4923-847a-a16d3682c60d
+
+	measure 'Mean kWh per half-hour' = DIVIDE ( [Total kWh], [Reading count] )
+		formatString: 0.000000
+		lineageTag: 63ca4cb7-4ba9-4d6c-9391-8c7549017e51
+
+	measure 'Mean kWh ToU' = CALCULATE ( [Mean kWh per half-hour], fact_group_halfhour[tariff_group] = "ToU" )
+		formatString: 0.000000
+		lineageTag: 698ce82d-f5d9-4b6f-9065-026bb3ece6e3
+
+	measure 'Mean kWh Std' = CALCULATE ( [Mean kWh per half-hour], fact_group_halfhour[tariff_group] = "Std" )
+		formatString: 0.000000
+		lineageTag: ab6e39ac-6ce0-47f7-9476-5aaf8437f610
+
+	measure 'ToU to Std ratio' = DIVIDE ( [Mean kWh ToU], [Mean kWh Std] )
+		formatString: 0.0000
+		lineageTag: 4e534ad1-4cc5-4648-9712-b006760cf680
+
+	measure 'Python mean' =
+			LOOKUPVALUE (
+			    check_python_naive_comparison[mean_kwh_per_half_hour],
+			    check_python_naive_comparison[tariff_group], SELECTEDVALUE ( fact_group_halfhour[tariff_group] ),
+			    check_python_naive_comparison[band], SELECTEDVALUE ( dim_price_band[band] )
+			)
+		formatString: 0.000000
+		lineageTag: 303b9de7-6979-4142-88d7-8332e1ee0950
+
+	measure 'Difference to Python' = IF ( ISBLANK ( [Python mean] ), BLANK (), [Mean kWh per half-hour] - [Python mean] )
+		formatString: 0.0000000
+		lineageTag: 2a60c56c-e0e6-4d8f-883c-af8dee2c5532
+
+	measure 'Matches Python' =
+			IF (
+			    ISBLANK ( [Difference to Python] ),
+			    BLANK (),
+			    IF ( ABS ( [Difference to Python] ) < 0.0000005, "match", "MISMATCH" )
+			)
+		lineageTag: fce0a610-ca6a-4b1b-9146-c977bf8b9b72
+
+	column tariff_group
+		dataType: string
+		lineageTag: ef8576fd-d2fe-4664-b5ec-64e0da8ff146
+		summarizeBy: none
+		sourceColumn: tariff_group
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 6173034d-e714-405a-9cd9-dbc9c3b21582
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column half_hour
+		dataType: int64
+		formatString: 0
+		lineageTag: fc97c7f3-721c-4a2f-bb3a-a7e656e54fe3
+		summarizeBy: none
+		sourceColumn: half_hour
+
+	column band
+		dataType: string
+		lineageTag: 5f788462-3572-47df-850b-734b2af4d348
+		summarizeBy: none
+		sourceColumn: band
+
+	column readings
+		dataType: int64
+		formatString: #,0
+		lineageTag: 5dc87fc3-f561-485d-858e-547e8f58aa1f
+		summarizeBy: sum
+		sourceColumn: readings
+
+	column sum_kwh
+		dataType: double
+		lineageTag: d1e5ff4a-2857-4ab2-aa2d-d464e9b158b8
+		summarizeBy: sum
+		sourceColumn: sum_kwh
+
+	partition fact_group_halfhour = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\fact_group_halfhour.csv" ), [Delimiter = ",", Encoding = 65001] ),
+				    Headers = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes (
+				        Headers,
+				        { {"tariff_group", type text}, {"date_key", Int64.Type}, {"half_hour", Int64.Type},
+				          {"band", type text}, {"readings", Int64.Type}, {"sum_kwh", type number} },
+				        "en-US"
+				    )
+				in
+				    Typed
+

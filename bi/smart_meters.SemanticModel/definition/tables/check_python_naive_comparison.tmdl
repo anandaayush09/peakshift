@@ -1,0 +1,50 @@
+table check_python_naive_comparison
+	lineageTag: a372dea7-188d-4207-9d87-f4b65d999d01
+
+	column tariff_group
+		dataType: string
+		lineageTag: 3b8b9da2-b4a1-49ad-aebb-5198217af817
+		summarizeBy: none
+		sourceColumn: tariff_group
+
+	column band
+		dataType: string
+		lineageTag: 2d56feab-fada-40f5-9fc4-cc820b85c255
+		summarizeBy: none
+		sourceColumn: band
+
+	column readings
+		dataType: int64
+		formatString: #,0
+		lineageTag: 6b074bf1-9d79-4a24-9c98-a2e714148b62
+		summarizeBy: none
+		sourceColumn: readings
+
+	column mean_kwh_per_half_hour
+		dataType: double
+		formatString: 0.000000
+		lineageTag: afaaea52-3128-435a-a481-9c11e940aa21
+		summarizeBy: none
+		sourceColumn: mean_kwh_per_half_hour
+
+	column price_pence_per_kwh
+		dataType: double
+		lineageTag: 75ff09ab-300c-4e0b-8ca8-459bf8f70f4d
+		summarizeBy: none
+		sourceColumn: price_pence_per_kwh
+
+	partition check_python_naive_comparison = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\check_python_naive_comparison.csv" ), [Delimiter = ",", Encoding = 65001] ),
+				    Headers = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes (
+				        Headers,
+				        { {"tariff_group", type text}, {"band", type text}, {"readings", Int64.Type},
+				          {"mean_kwh_per_half_hour", type number}, {"price_pence_per_kwh", type number} },
+				        "en-US"
+				    )
+				in
+				    Typed
+

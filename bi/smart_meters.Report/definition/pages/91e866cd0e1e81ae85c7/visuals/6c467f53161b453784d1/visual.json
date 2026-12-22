@@ -1,0 +1,117 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "6c467f53161b453784d1",
+  "position": {
+    "x": 970,
+    "y": 210,
+    "z": 2,
+    "height": 380,
+    "width": 910,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_half_hour"
+                    }
+                  },
+                  "Property": "clock_time"
+                }
+              },
+              "queryRef": "dim_half_hour.clock_time",
+              "nativeQueryRef": "clock_time",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_group_halfhour"
+                    }
+                  },
+                  "Property": "Mean kWh ToU"
+                }
+              },
+              "queryRef": "fact_group_halfhour.Mean kWh ToU",
+              "nativeQueryRef": "Mean kWh ToU"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_group_halfhour"
+                    }
+                  },
+                  "Property": "Mean kWh Std"
+                }
+              },
+              "queryRef": "fact_group_halfhour.Mean kWh Std",
+              "nativeQueryRef": "Mean kWh Std"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "a8edb45c64540215e767",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_half_hour"
+              }
+            },
+            "Property": "clock_time"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "96edb49e02b5049e0797",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_group_halfhour"
+              }
+            },
+            "Property": "Mean kWh ToU"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "06ea5b8ddcdb0cd89d71",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_group_halfhour"
+              }
+            },
+            "Property": "Mean kWh Std"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

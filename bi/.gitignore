@@ -1,0 +1,5 @@
+# Power BI Desktop writes these next to the project. They are local to one
+# machine: a cached copy of the imported data, and settings bound to the
+# Windows account. The model and report definitions are the text files.
+**/.pbi/
+**/TMDLScripts/

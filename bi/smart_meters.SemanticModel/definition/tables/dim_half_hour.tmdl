@@ -1,0 +1,31 @@
+table dim_half_hour
+	lineageTag: feee2850-05ba-4a43-83c3-3eb2712cb7d8
+
+	column half_hour
+		dataType: int64
+		formatString: 0
+		lineageTag: f676c2fc-2e0d-4248-9547-431c26111fb3
+		summarizeBy: none
+		sourceColumn: half_hour
+
+	column clock_time
+		dataType: string
+		lineageTag: 533dfa21-9390-41a4-9620-bec4d333e5cd
+		summarizeBy: none
+		sourceColumn: clock_time
+		sortByColumn: half_hour
+
+	partition dim_half_hour = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\dim_half_hour.csv" ), [Delimiter = ",", Encoding = 65001] ),
+				    Headers = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes (
+				        Headers,
+				        { {"half_hour", Int64.Type}, {"clock_time", type text} },
+				        "en-US"
+				    )
+				in
+				    Typed
+
