@@ -35,7 +35,7 @@ The bands come from the trial's tariff file. A Std household always paid the fla
 
 In 2013 there were 4,411 Std and 1,117 ToU households with readings. After removing 12 missing values and 63,608 exact duplicate rows from 93,087,837 rows, 93,024,217 readings are used, and none was left without a band.
 
-**This gap is not the effect of the prices.** The ToU group used less than the Std group in every band, relative to Std about 12.5 percent less in High, 3.4 percent less in Low and 8.5 percent less in Normal. The households chose their tariff, and the gap in Normal half-hours, when the price was mild, shows that the two groups already differed. Separating the effect from that difference is the work of milestones 2 and 3. The comparison above only describes what the two groups did.
+**This gap is not the effect of the prices.** The ToU group used less than the Std group in every band, relative to Std about 12.5 percent less in High, 3.4 percent less in Low and 8.5 percent less in Normal. The households chose their tariff, and all of 2013 is under the new prices, so this table cannot say how much of each gap is the prices and how much is who chose to join. The 2012 readings, from before the prices, can show how much was there already. Separating the two is the work of milestones 2 and 3. The comparison above only describes what the two groups did.
 
 ## What I measured while running it
 
@@ -54,7 +54,7 @@ The sizes, times and memory below are from the files in [results](results), writ
 | Comparison run time | profile 1,617 s, independent check 252 s |
 | Comparison peak memory | 3,524,448,256 bytes, 89.9 percent of the VM |
 
-The Parquet file has exactly as many rows as the CSV. As a second check, I rebuilt February 2013 with pandas and compared it with the Spark result: the reading counts are equal and the largest relative difference in a sum is 1.1e-16.
+The Parquet file has exactly as many rows as the CSV, but both counts come from the same Spark reader, so a line that reader skips is in neither. My own pandas count of the whole file, made outside this repository, was also 167,932,474 rows. As a second check, I rebuilt February 2013 with pandas and compared it with the Spark result: the reading counts are equal and the largest relative difference in a sum is 1.1e-16.
 
 ## How to run
 

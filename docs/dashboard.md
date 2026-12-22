@@ -65,7 +65,7 @@ IF (
 
 On a subtotal or total row there is no single group and band, so `Python mean` is blank. In DAX a blank counts as 0 in a subtraction, so without the blank checks those rows would read "MISMATCH".
 
-The Python file is rounded to six decimals, so a difference under 0.0000005 is rounding. The export recomputes the six group and band means from the fact table before it writes anything, and stops if a reading count differs or a mean differs by more than that. On the real data the largest difference was 4.3e-7.
+The Python file is rounded to six decimals, so a difference under 0.0000005 is rounding. The export recomputes the six group and band means from the fact table before it writes anything, and stops if a reading count differs or a mean differs by more than that. It prints the largest difference when it runs. I do not keep that figure in a results file.
 
 ## Page 1 layout
 
@@ -122,6 +122,6 @@ The folder path holds no user name, because Power BI saves the data path inside 
 
 ## Limits
 
-- No live link. Publishing needs the Power BI service. This repository shows screenshots and a PDF export instead, and opening the project needs Power BI Desktop on Windows.
+- No live link. Publishing needs the Power BI service. A screenshot and a PDF export are planned for milestone 9 and are not in this repository yet. Opening the project needs Power BI Desktop on Windows.
 - Group totals only. The report cannot show a household.
 - The timestamp convention (GMT or local time) is not settled yet, so the bands are joined on the timestamp as written.
