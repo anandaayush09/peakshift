@@ -3,7 +3,7 @@
 No row is dropped here. Rows with a missing or unreadable kWh value or timestamp are kept
 and counted, so the Parquet row count can be checked against the rows Spark reads from the CSV.
 Both counts come from the same CSV reader, so a line the reader skips (a blank line, say) is in
-neither. The independent count of the full file is the pandas one from the first look at the data.
+neither. A separate pandas count of the whole file was made outside this repository.
 """
 
 import json
@@ -69,7 +69,7 @@ def parse(raw: DataFrame) -> DataFrame:
 
 def write_parquet(parsed: DataFrame, parquet_dir: Path) -> None:
     """Write one file per (year, month). Without the repartition each task writes its own file for
-    every month it holds, which gives well over a thousand small files."""
+    every month it holds, so there would be many small files (I did not run that case to count them)."""
     (
         parsed.repartition("year", "month")
         .write.mode("overwrite")
