@@ -1,0 +1,22 @@
+{
+  "year": 2013,
+  "rows_read": 93087837,
+  "null_kwh_removed": 12,
+  "exact_duplicates_removed": 63608,
+  "readings_used": 93024217,
+  "readings_without_band": 0,
+  "households_with_readings": {
+    "Std": 4411,
+    "ToU": 1117
+  },
+  "profile_rows": 35040,
+  "independent_check": {
+    "month": "2013-02",
+    "groups_and_bands": 6,
+    "max_relative_sum_gap": 1.1439436777059926e-16
+  },
+  "profile_seconds": 1616.6,
+  "check_seconds": 251.8,
+  "container_peak_bytes": 3524448256,
+  "vm_total_bytes": 3921321984
+}

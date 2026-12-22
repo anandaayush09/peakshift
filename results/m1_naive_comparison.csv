@@ -1,0 +1,7 @@
+tariff_group,band,readings,mean_kwh_per_half_hour,price_pence_per_kwh
+Std,High,3335609,0.257945,14.228
+Std,Low,7016376,0.216298,14.228
+Std,Normal,63792795,0.211978,14.228
+ToU,High,849851,0.225607,67.2
+ToU,Low,1787739,0.208968,3.99
+ToU,Normal,16241847,0.193927,11.76

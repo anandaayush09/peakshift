@@ -15,7 +15,8 @@ WORKDIR /work
 # The environment lives outside /work so that mounting the repository does not hide it.
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     PATH="/opt/venv/bin:$PATH" \
-    PYTHONDONTWRITEBYTECODE=1
+    PYTHONDONTWRITEBYTECODE=1 \
+    UV_HTTP_TIMEOUT=300
 
 COPY --chown=app:app pyproject.toml uv.lock README.md ./
 COPY --chown=app:app src ./src
