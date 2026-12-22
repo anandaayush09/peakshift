@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "smart_meters"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ece9654d-08f3-4b66-8db9-321b04c5cd76"
+  }
+}

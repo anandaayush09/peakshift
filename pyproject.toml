@@ -1,12 +1,15 @@
 [project]
 name = "smartmeters"
-version = "0.0.0"
+version = "0.1.0"
 description = "Did dynamic electricity prices change how London households used power?"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "pyspark>=4.0,<5",
+    "pandas>=2.2,<3",
+    "pyarrow>=17",
+    "openpyxl>=3.1",
 ]
 
 [dependency-groups]

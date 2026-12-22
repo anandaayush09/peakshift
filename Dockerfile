@@ -8,14 +8,15 @@ RUN apt-get update \
 
 COPY --from=ghcr.io/astral-sh/uv:0.12.13 /uv /usr/local/bin/uv
 
-RUN useradd --create-home app && mkdir -p /work /opt/venv && chown app:app /work /opt/venv
+RUN useradd --create-home app && mkdir -p /work /opt/venv /scratch && chown app:app /work /opt/venv /scratch
 USER app
 WORKDIR /work
 
 # The environment lives outside /work so that mounting the repository does not hide it.
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     PATH="/opt/venv/bin:$PATH" \
-    PYTHONDONTWRITEBYTECODE=1
+    PYTHONDONTWRITEBYTECODE=1 \
+    UV_HTTP_TIMEOUT=300
 
 COPY --chown=app:app pyproject.toml uv.lock README.md ./
 COPY --chown=app:app src ./src

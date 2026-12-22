@@ -1,0 +1,5 @@
+expression DataFolder = "C:\bi\smart-meters" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e4101fb6-547a-4e05-ba33-08d23f4209cb
+
+	annotation PBI_ResultType = Text
+

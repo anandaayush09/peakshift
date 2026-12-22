@@ -1,0 +1,25 @@
+model Model
+	culture: en-IN
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-GB
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["dim_half_hour","fact_group_halfhour","dim_date","dim_price_band","check_python_naive_comparison","DataFolder"]
+
+annotation PBI_ProTooling = ["TMDLView_Desktop","DevMode"]
+
+ref table dim_half_hour
+ref table fact_group_halfhour
+ref table dim_date
+ref table dim_price_band
+ref table check_python_naive_comparison
+ref table DateTableTemplate_90e3bec6-8b64-466c-8cb8-baeed7e6a92b
+ref table LocalDateTable_2d2602bd-6c80-4e94-8112-98d78dda75a1
+
+ref cultureInfo en-IN
+
