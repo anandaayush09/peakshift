@@ -58,6 +58,28 @@ Each household's 2013 consumption priced at the dToU schedule against 14.228p fl
 
 Milestone 1 reports the mean kWh per half-hour in 2013 by group and price band. It is descriptive only. It does not remove the difference between volunteers and non-volunteers and I will not call it an effect.
 
+## Timestamp check (milestone 2)
+
+Written on 2026-12-22, before the test below was run. What I had already seen: the readings have 48 half-hours on every day, including 31 March and 27 October 2013, and `Tariffs.xlsx` has exactly 17,520 rows. The labels come in three-hour blocks that start at 23:00, 02:00, 05:00, 08:00, 11:00, 14:00, 17:00 and 20:00 as written, in every month. I had not yet compared any group with the labels moved.
+
+**Question.** Do the readings and the High, Low and Normal labels use the same clock? If the readings are UTC and the labels are London time, every label from April to October is one hour (two half-hours) off.
+
+**Data.** The 2013 group profile from milestone 1: kWh sums and reading counts by group, date, half-hour and band, with no household in it.
+
+**Test.**
+1. For every half-hour t, let r(t) be the mean kWh of the ToU group divided by the mean kWh of the Std group. The Std group never saw the prices, so it takes out the time of day and the weather.
+2. For each shift s from -4 to +4 half-hours, give t the label that the file has at t + s half-hours. Let High(s) be the mean of r(t) over the half-hours labelled High, and Low(s) the same for Low.
+3. The right alignment should have the lowest High(s) and the highest Low(s), because ToU households use less when the price is high and more when it is low.
+4. Do this separately for winter (1 January to 30 March and 28 October to 31 December) and summer (1 April to 26 October). The two days when the clocks changed are left out.
+5. Each gap, such as High(s) minus High(0), gets a 95 percent interval from 2,000 resamples of whole days.
+
+**Decision, fixed now.**
+- The clocks agree as written if, in both seasons, no shift has a High(s) below High(0) with an interval for the gap that excludes zero.
+- If in winter shift 0 is the best but in summer another shift s has High(s) below High(0) with an interval that excludes zero, the summer labels are offset by s half-hours (s = +2 means the labels are London time and the readings are UTC). From then on the join adds that shift for the summer dates, and I record it under "Deviations" with the date.
+- Anything else, such as winter not at 0, a flat curve, or High and Low disagreeing, is reported as unresolved. I then do not trust any result by band until it is resolved.
+
+**Second look, readings only.** For the Std group, I compare the average daily profile of winter (December to February) with summer (June to August) over 05:00 to 10:00 and report the shift that makes them most alike. A shift of 0 fits readings in London time and a shift near -2 fits readings in UTC. This is a clue about the readings, not the decision above.
+
 ## Deviations
 
 None yet.
