@@ -72,7 +72,7 @@ docker compose build
 docker compose run --rm app pytest -p no:cacheprovider
 ```
 
-Run the three steps, one after the other. The first takes about two hours on my machine and needs about 9 GB of free space in a Docker volume.
+Run the three steps, one after the other. The first step took 2 hours 13 minutes on my machine in the first run and 4,119 seconds (about 69 minutes) in a second run from the zip. It needs about 9 GB of free space in a Docker volume.
 
 ```sh
 docker compose run --rm app python -m smartmeters.ingest
@@ -93,8 +93,9 @@ docker compose run --rm app python -m smartmeters.export
 - **Volunteers against non-volunteers.** See above. Nothing so far is an effect of the prices.
 - **The clock is not yet confirmed.** I read each time stamp as written. Every day has 48 half-hours, including 31 March and 27 October 2013, when the UK clocks changed. London local time would have 46 and 50. That looks like one continuous clock such as UTC, but I have not confirmed that the readings and the High, Low and Normal labels use the same clock. If they do not, the labels would be an hour off between late March and late October. Milestone 2 tests this before I trust any result by band.
 - **The mean is weighted by readings.** It is total kWh over total readings, so a household with more readings counts for more. I have not yet worked out the version that counts each household equally.
+- **The ingest runs close to the memory limit.** In the second full run from the zip, the log held 14 lines of `java.lang.OutOfMemoryError: Java heap space` from Spark tasks. Spark ran those tasks again and the run finished with exactly the same counts and the same comparison table, at a peak of 83.4 percent of the Docker memory. I did not keep the log of the first run, so I do not know whether it had them too. A smaller Docker VM may fail.
 - **The second check covers one month.** February 2013 was rebuilt with pandas. The other eleven months rely on the same code. The check holds a whole month in memory, and the comparison run already used 89.9 percent of the Docker memory.
-- **Not yet verified.** I ran the Power BI formulas once, in Power BI Desktop: the matrix on page 1 read "match" against the Python table in all six group and band rows. I have not run them on another machine or after a refresh. The CI workflow in `.github/workflows` has not run because this repository has no remote. The 28 tests pass on my machine.
+- **Not yet verified.** I ran the Power BI formulas once, in Power BI Desktop: the matrix on page 1 read "match" against the Python table in all six group and band rows. After pressing Refresh in Desktop the matrix still read "match" in all six rows, but that reloaded the same files, not a new export. I have not run them on another machine. The CI workflow in `.github/workflows` has not run because this repository has no remote. The 28 tests pass on my machine.
 
 ## Data
 

@@ -10,8 +10,3 @@ relationship fact_to_price_band
 	fromColumn: fact_group_halfhour.band
 	toColumn: dim_price_band.band
 
-relationship 30595281-d973-4930-b650-c52bd95d7734
-	joinOnDateBehavior: datePartOnly
-	fromColumn: dim_date.date
-	toColumn: LocalDateTable_2d2602bd-6c80-4e94-8112-98d78dda75a1.Date
-

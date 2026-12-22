@@ -15,11 +15,6 @@ table dim_date
 		summarizeBy: none
 		sourceColumn: date
 
-		variation Variation
-			isDefault
-			relationship: 30595281-d973-4930-b650-c52bd95d7734
-			defaultHierarchy: LocalDateTable_2d2602bd-6c80-4e94-8112-98d78dda75a1.'Date Hierarchy'
-
 		annotation UnderlyingDateTimeDataType = Date
 
 	column year

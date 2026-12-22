@@ -6,7 +6,7 @@ A reader who decides whether time-varying electricity prices are worth offering,
 
 It is a comparison of volunteers with non-volunteers. The households chose their tariff, so a gap on this page is not the effect of the prices (see `analysis_plan.md`). The report says so in a banner.
 
-Status: the tables and the measures below are written and the tables are checked in Python. The report itself is built in Power BI Desktop, which needs Windows. I loaded the five files and ran these measures in Power BI Desktop once: the matrix on page 1 read "match" in all six group and band rows, and the total rows were blank. Page 1 is built and saved as a Power BI project in `bi/`. Both slicers are set not to filter the matrix. I tested only the weekend slicer: ticking "True" changed both charts and left the matrix as it was, and then I cleared it. The month slicer has the same setting, but I have not clicked it.
+Status: the tables and the measures below are written and the tables are checked in Python. The report itself is built in Power BI Desktop, which needs Windows. I loaded the five files and ran these measures in Power BI Desktop once: the matrix on page 1 read "match" in all six group and band rows, and the total rows were blank. Page 1 is built and saved as a Power BI project in `bi/`. Both slicers are set not to filter the matrix, and I tested both. Ticking "True" in the weekend slicer, and ticking January in the month slicer, changed both charts and left the matrix as it was. I cleared each one afterwards. I also pressed Refresh once: Desktop reloaded all five tables from the same files and the matrix still read "match" in all six rows. That was a reload of the existing files, not of a new export. I have not run the project on another machine.
 
 ## Data model
 
@@ -83,7 +83,9 @@ The project expects the five CSV files in `C:\bi\smart-meters`. To use another f
 
 The file's regional settings are English (United Kingdom) for reading the CSV files and for showing numbers, so the total reads 93,024,217. Desktop first built the model with my Windows region, English (India), and Desktop does not let a model's own language change afterwards: I tried editing it in the text files and Desktop refused to open the project. `model.tmdl` therefore still says `culture: en-IN`. It does not change any number or format on the page.
 
-One thing on the page that I saw and did not fix: the labels on the half-hour axis of the line chart show seconds ("00:30:00"), although `clock_time` holds text such as "00:30".
+The line chart used to scroll sideways and cut off the labels after 20:00, because 48 labels need at least 20 pixels each and the chart was too narrow. It is now 1,240 wide and the bar chart 580 wide, so all 48 half-hours, from 00:00 to 23:30, show without a scroll bar. Earlier I had noted axis labels with seconds ("00:30:00"); in the final check the labels read "00:30" and I did not find a cause for the earlier ones.
+
+Automatic date tables are switched off (Options, Current file, Data load, Auto date/time), so the model holds only the five tables above and no hidden date tables.
 
 ## Refreshing the data
 

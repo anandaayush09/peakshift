@@ -60,5 +60,6 @@
     "useEnhancedTooltips": true,
     "useDefaultAggregateDisplayName": true,
     "locale": "en-GB"
-  }
+  },
+  "linguisticSchemaSyncVersion": 2
 }
