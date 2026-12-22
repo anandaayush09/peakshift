@@ -82,4 +82,8 @@ Written on 2026-12-22, before the test below was run. What I had already seen: t
 
 ## Deviations
 
-None yet.
+- **2026-12-22, timestamp convention.** The check above came out **unresolved** under the rule I fixed first. In winter the best shift is -1 (30 minutes), not 0, for both High and Low, and the intervals exclude zero. In summer the best shift is +1. Results are in `results/m2_clock_test.csv` and `results/m2_clock_test.json`.
+  - What I looked at after seeing that, and which is not part of the rule (`results/m2_clock_by_month.csv`): the best shift is -1 in January to March, +1 in April to October and -1 in November. In the fortnight before 27 October it is +1 and in the fortnight after it is -1. The readings-only check gives a lag of -2 half-hours. December has too little contrast to say (its best shift jumps to -4), and the fortnight after 31 March has no High or Low half-hours.
+  - A reading that fits all of it: the readings are in UTC and the labels are in London time, which differ by two half-hours in summer, and a reading is stamped at the end of its half-hour while a label is stamped at its start, which is one half-hour. The one half-hour part could also be households reacting late to a price. I cannot tell the two apart from the data, and I have not checked the data set's documentation.
+  - From now on a reading is joined to the label at its London local time minus 30 minutes. Milestone 3 repeats its main result with the labels as written and with the alignment moved by one half-hour either way. The alignment was chosen from 2013 data that also holds the outcome, so it can only make the response to High and Low look a little larger, and I say so wherever I use it.
+  - Until a result is rerun with this alignment, every number by band that uses the labels as written (milestone 1) is as written, not aligned.
