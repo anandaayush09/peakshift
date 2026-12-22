@@ -1,10 +1,11 @@
+import json
 import subprocess
 import zipfile
 from pathlib import Path
 
 import pytest
 
-from smartmeters.ingest import extract_zip, ingest
+from smartmeters.ingest import extract_zip, ingest, main
 from smartmeters.spark import get_spark
 
 FIXTURE = Path(__file__).parent / "fixtures" / "lcl_sample.csv"
@@ -80,6 +81,21 @@ def test_extract_zip_returns_the_csv_and_clears_a_leftover_partial_folder(tmp_pa
     assert csv_path == out_dir / "readings.csv"
     assert csv_path.read_text() == "a,b\n1,2\n"
     assert not leftover.exists()
+
+
+def test_main_extracts_ingests_and_writes_the_summary(tmp_path):
+    zip_path = tmp_path / "data.zip"
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.write(FIXTURE, "lcl_sample.csv")
+    summary_path = tmp_path / "results" / "summary.json"
+
+    main(zip_path, tmp_path / "interim", tmp_path / "parquet", summary_path)
+
+    summary = json.loads(summary_path.read_text())
+    assert summary["csv_rows"] == summary["parquet_rows"] == 10
+    assert summary["rows_match"] is True
+    assert summary["extract_seconds"] >= 0
+    assert (tmp_path / "parquet").is_dir()
 
 
 def test_stopped_extraction_leaves_no_folder_that_a_rerun_would_trust(tmp_path, monkeypatch):

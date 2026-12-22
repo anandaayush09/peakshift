@@ -1,9 +1,12 @@
+import json
 from datetime import datetime, timedelta
 
 import openpyxl
+import pandas as pd
 import pytest
 
-from smartmeters.compare import build_profile, check_month, naive_comparison
+from smartmeters.compare import build_profile, check_month, main, naive_comparison
+from smartmeters.export import main as export_main
 from smartmeters.spark import get_spark
 from smartmeters.tariffs import price_pence_per_kwh, read_bands
 
@@ -20,7 +23,7 @@ def write_tariffs(path, rows):
 
 
 @pytest.fixture
-def bands(tmp_path):
+def tariffs_path(tmp_path):
     """Every half-hour of 2013. The first four are Normal, High, Low, Normal; the rest are Normal."""
     first_labels = ["Normal", "High", "Low", "Normal"]
     start = datetime(2013, 1, 1, 0, 0)
@@ -28,7 +31,12 @@ def bands(tmp_path):
         (start + timedelta(minutes=30 * i), first_labels[i] if i < len(first_labels) else "Normal")
         for i in range(365 * 48)
     ]
-    return read_bands(write_tariffs(tmp_path / "tariffs.xlsx", rows))
+    return write_tariffs(tmp_path / "tariffs.xlsx", rows)
+
+
+@pytest.fixture
+def bands(tariffs_path):
+    return read_bands(tariffs_path)
 
 
 def test_read_bands_rejects_a_gap(tmp_path):
@@ -118,6 +126,28 @@ def test_pandas_check_agrees_with_spark_on_the_fixture(readings_dir, bands):
     result = check_month(readings_dir, bands, profile, 2013, 1)
 
     assert result["max_relative_sum_gap"] == 0.0
+
+
+def test_main_writes_the_files_that_export_reads(readings_dir, tariffs_path, tmp_path):
+    results_dir = tmp_path / "results"
+    profile_path = tmp_path / "profile" / "profile.csv"
+
+    main(readings_dir, tariffs_path, profile_path, results_dir, year=2013, check_month_number=1)
+
+    comparison = pd.read_csv(results_dir / "m1_naive_comparison.csv")
+    assert list(comparison.columns) == [
+        "tariff_group",
+        "band",
+        "readings",
+        "mean_kwh_per_half_hour",
+        "price_pence_per_kwh",
+    ]
+    summary = json.loads((results_dir / "m1_naive_comparison_summary.json").read_text())
+    assert summary["readings_used"] == 8
+    assert summary["independent_check"]["month"] == "2013-01"
+    # The next step in the README takes these two files, so it must accept what this one wrote.
+    export_main(profile_path, results_dir / "m1_naive_comparison.csv", tmp_path / "bi")
+    assert (tmp_path / "bi" / "fact_group_halfhour.csv").exists()
 
 
 def test_pandas_check_fails_when_the_profile_is_wrong(readings_dir, bands):
