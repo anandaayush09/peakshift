@@ -9,7 +9,7 @@ The households chose to join the price group, so comparisons with the others sho
 | Milestone | Question | Result |
 |---|---|---|
 | 1 | Does a simple comparison of the two groups run from raw data to a chart? | The raw zip runs through to a table of 2013 means and a Power BI page that draws it. See below. |
-| 2 | Can the data be trusted? | Not started |
+| 2 | Can the data be trusted? | Mostly. The readings and the price labels are half an hour apart in a way that changes with the clock change, 5,560 rows are not readings, no value is impossible, and households joined through 2012. See below and [docs/data_audit.md](docs/data_audit.md). |
 | 3 | Did usage change? | Not started |
 | 4 | What happened to bills? | Not started |
 | 5 | What can a simple rule say about who responds? | Not started |
@@ -36,6 +36,19 @@ The bands come from the trial's tariff file. A Std household always paid the fla
 In 2013 there were 4,411 Std and 1,117 ToU households with readings. After removing 12 missing values and 63,608 exact duplicate rows from 93,087,837 rows, 93,024,217 readings are used, and none was left without a band.
 
 **This gap is not the effect of the prices.** The ToU group used less than the Std group in every band, relative to Std about 12.5 percent less in High, 3.4 percent less in Low and 8.5 percent less in Normal. The households chose their tariff, and all of 2013 is under the new prices, so this table cannot say how much of each gap is the prices and how much is who chose to join. The 2012 readings, from before the prices, can show how much was there already. Separating the two is the work of milestones 2 and 3. The comparison above only describes what the two groups did.
+
+## Milestone 2: what the audit found
+
+I checked the data before modelling it. The full write-up, with the reason for each step, is in [docs/data_audit.md](docs/data_audit.md).
+
+- **The clock.** The readings and the High, Low and Normal labels are not on exactly the same clock. Moving the labels by half an hour gives the deepest drop in ToU use in High half-hours, in one direction in winter and the other in summer, and the best shift changes where the clocks change. By the rule I wrote before running the test, the result is "unresolved". I do not know the cause. A reading that fits is that the readings are in UTC, the labels are in London time, and the readings are stamped at the end of the half-hour. I have not read the data set's documentation for this. From now on I join with that alignment and repeat the main result with the labels as written. The change is recorded in the plan.
+- **Null rows.** The 5,560 rows with no kWh are also the only rows off the half-hour grid. 5,548 of them are in December 2012. They are not readings.
+- **Values.** No value is negative. The largest is 10.76 kWh in half an hour, under the 11.5 kWh that a 100 A supply allows. 2,002,920 readings (1.19 percent) are zero.
+- **Gaps.** Most households are almost complete (median 0.08 percent missing). Missing readings come as whole days, in bursts such as June 2012 and January 2014.
+- **Who and when.** No household changes group. Households joined through 2012: 63 Std and 13 ToU households had a reading on 30 November 2011, and 4,403 and 1,116 on 31 October 2012. The year before the prices is therefore not a steady group.
+- **What the rules cost.** Requiring 90 days of readings in 2012 and in 2013 keeps 3,917 of 4,411 Std and 1,004 of 1,117 ToU households. Weighting by readings or by households changes the ToU to Std ratio by at most 0.003.
+
+![Households with a reading, by date](docs/figures/m2_households_by_date.svg)
 
 ## What I measured while running it
 
@@ -65,7 +78,7 @@ You need Docker. The data is not in this repository, so download two files from 
 
 I ran everything with 3,921,321,984 bytes of memory for the Docker VM, and the peaks used 83.7 and 89.9 percent of it (see below). I have not tried a smaller setting, so it may fail.
 
-Build the image and run the 28 tests:
+Build the image and run the 62 tests:
 
 ```sh
 docker compose build
@@ -86,16 +99,28 @@ docker compose run --rm app python -m smartmeters.compare
 docker compose run --rm app python -m smartmeters.export
 ```
 
+Then the audit of milestone 2, again one after the other. The first writes the clock test, the second and third the data checks, the fourth the weighting check and the last the charts in `docs/figures`:
+
+```sh
+docker compose run --rm app python -m smartmeters.clock
+docker compose run --rm app python -m smartmeters.audit
+docker compose run --rm app python -m smartmeters.audit daily
+docker compose run --rm app python -m smartmeters.weighting
+docker compose run --rm app python -m smartmeters.audit_report
+```
+
+The audit steps read the Parquet files one month at a time. I did not record how long they took.
+
 `ingest` unzips the CSV and writes Parquet partitioned by year and month. `compare` writes the table above to `results/`. `export` writes the small tables that the Power BI report reads. Set `BI_DIR` to choose the folder for them, with a path that has no user name in it because Power BI saves the path inside its files. In PowerShell, run `$env:BI_DIR = "C:/bi/smart-meters"` first. In a Unix shell, put `BI_DIR=C:/bi/smart-meters` in front of the command. The report is the Power BI project `bi/smart_meters.pbip`. It needs Power BI Desktop on Windows and reads the files from `C:\bi\smart-meters`. Its design is in [docs/dashboard.md](docs/dashboard.md).
 
 ## Limits I know about
 
 - **Volunteers against non-volunteers.** See above. Nothing so far is an effect of the prices.
-- **The clock is not yet confirmed.** I read each time stamp as written. Every day has 48 half-hours, including 31 March and 27 October 2013, when the UK clocks changed. London local time would have 46 and 50. That looks like one continuous clock such as UTC, but I have not confirmed that the readings and the High, Low and Normal labels use the same clock. If they do not, the labels would be an hour off between late March and late October. Milestone 2 tests this before I trust any result by band.
-- **The mean is weighted by readings.** It is total kWh over total readings, so a household with more readings counts for more. I have not yet worked out the version that counts each household equally.
+- **The clock is not settled.** The label test came out unresolved (see Milestone 2). The join I use from now on is a choice that fits the data, made on the same year that holds the outcome, so it can only make the response to High and Low look somewhat larger. Milestone 3 repeats the main result with the labels as written and moved either way.
+- **The mean is weighted by readings.** It is total kWh over total readings. I also computed the version that counts each household equally. The ToU to Std ratio differs by at most 0.003 between the two, so the choice does not change the picture.
 - **The ingest runs close to the memory limit.** In the second full run from the zip, the log held 14 lines of `java.lang.OutOfMemoryError: Java heap space` from Spark tasks. Spark ran those tasks again and the run finished with exactly the same counts and the same comparison table, at a peak of 83.4 percent of the Docker memory. I did not keep the log of the first run, so I do not know whether it had them too. A smaller Docker VM may fail.
 - **The second check covers one month.** February 2013 was rebuilt with pandas. The other eleven months rely on the same code. The check holds a whole month in memory, and the comparison run already used 89.9 percent of the Docker memory.
-- **Not yet verified.** I ran the Power BI formulas once, in Power BI Desktop: the matrix on page 1 read "match" against the Python table in all six group and band rows. After pressing Refresh in Desktop the matrix still read "match" in all six rows, but that reloaded the same files, not a new export. I have not run them on another machine. The CI workflow in `.github/workflows` has not run because this repository has no remote. The 28 tests pass on my machine.
+- **Not yet verified.** I ran the Power BI formulas once, in Power BI Desktop: the matrix on page 1 read "match" against the Python table in all six group and band rows. After pressing Refresh in Desktop the matrix still read "match" in all six rows, but that reloaded the same files, not a new export. I have not run them on another machine. The CI workflow in `.github/workflows` has run once on GitHub, on the commit that tidied the Power BI report, and finished with success. I read its status, not its log. The 62 tests pass on my machine.
 
 ## Data
 

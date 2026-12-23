@@ -1,0 +1,85 @@
+{
+  "rows": 167932474,
+  "households": 5566,
+  "first_reading": "2011-11-23 09:00:00",
+  "last_reading": "2014-02-28 00:00:00",
+  "months": 28,
+  "null_kwh_rows": 5560,
+  "repeated_key_rows": 115453,
+  "off_grid_rows": 5560,
+  "off_grid_or_null_rows": 5560,
+  "negative_rows": 0,
+  "zero_rows": 2002920,
+  "kwh_max_by_group": {
+    "Std": 10.7609997,
+    "ToU": 7.5669999
+  },
+  "rows_over_threshold_by_group": {
+    "Std": {
+      "5": 10165,
+      "10": 13,
+      "11.5": 0,
+      "20": 0
+    },
+    "ToU": {
+      "5": 351,
+      "10": 0,
+      "11.5": 0,
+      "20": 0
+    }
+  },
+  "households_by_group": {
+    "Std": 4443,
+    "ToU": 1123
+  },
+  "households_whose_group_changes": 0,
+  "slots_found": 48,
+  "rows_per_slot_min": 3493065,
+  "rows_per_slot_max": 3613931,
+  "missing_share_quantiles": {
+    "p50": 0.0007754753888145431,
+    "p90": 0.004609976807186238,
+    "p99": 0.04314326115276505,
+    "p100": 0.9948530252773647
+  },
+  "households_with_missing_share_over": {
+    "0.01": 147,
+    "0.05": 48,
+    "0.1": 27
+  },
+  "households_with_a_gap_within_a_month": {
+    "over_1_hour": 3537,
+    "over_1_day": 2675,
+    "over_7_days": 23
+  },
+  "coverage_by_year": {
+    "2012": {
+      "Std": {
+        "households_with_a_reading": 4436,
+        "at_least_99_percent_of_half_hours": 353,
+        "at_least_95_percent_of_half_hours": 388,
+        "at_least_90_percent_of_half_hours": 549
+      },
+      "ToU": {
+        "households_with_a_reading": 1118,
+        "at_least_99_percent_of_half_hours": 57,
+        "at_least_95_percent_of_half_hours": 61,
+        "at_least_90_percent_of_half_hours": 97
+      }
+    },
+    "2013": {
+      "Std": {
+        "households_with_a_reading": 4411,
+        "at_least_99_percent_of_half_hours": 3979,
+        "at_least_95_percent_of_half_hours": 4034,
+        "at_least_90_percent_of_half_hours": 4071
+      },
+      "ToU": {
+        "households_with_a_reading": 1117,
+        "at_least_99_percent_of_half_hours": 1021,
+        "at_least_95_percent_of_half_hours": 1032,
+        "at_least_90_percent_of_half_hours": 1038
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "limit_kwh": 10.0,
+  "by_group": {
+    "Std": {
+      "readings": 13,
+      "households": 1,
+      "dates": 4
+    }
+  },
+  "most_readings_from_one_household": 13
+}

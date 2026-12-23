@@ -1,0 +1,21 @@
+{
+  "minimum_readings": 4320,
+  "Std": {
+    "households_in_data": 4438,
+    "any_reading_2012": 4431,
+    "any_reading_2013": 4411,
+    "enough_in_2012": 4036,
+    "enough_in_2013": 4311,
+    "enough_in_both": 3917,
+    "enough_in_2012_but_not_2013": 119
+  },
+  "ToU": {
+    "households_in_data": 1123,
+    "any_reading_2012": 1118,
+    "any_reading_2013": 1117,
+    "enough_in_2012": 1019,
+    "enough_in_2013": 1103,
+    "enough_in_both": 1004,
+    "enough_in_2012_but_not_2013": 15
+  }
+}
