@@ -1,0 +1,69 @@
+{
+  "seasons": {
+    "winter": {
+      "high_at_shift0": 0.8723844661648443,
+      "normal_at_shift0": 0.9007727917373665,
+      "dip_at_shift0": true,
+      "best_high_shift": -1,
+      "best_low_shift": -1,
+      "high_shifts_clearly_better_than_0": [
+        -1
+      ],
+      "low_shifts_clearly_better_than_0": [
+        -1
+      ]
+    },
+    "summer": {
+      "high_at_shift0": 0.8688473242079401,
+      "normal_at_shift0": 0.9122854839003132,
+      "dip_at_shift0": true,
+      "best_high_shift": 1,
+      "best_low_shift": 1,
+      "high_shifts_clearly_better_than_0": [
+        1
+      ],
+      "low_shifts_clearly_better_than_0": [
+        1
+      ]
+    }
+  },
+  "verdict": "unresolved",
+  "reason": "winter does not fit shift 0",
+  "readings_morning_lag": {
+    "best_lag_half_hours": -2,
+    "squared_error_by_lag": {
+      "-6": 5.477047264893214,
+      "-5": 3.0584803343607443,
+      "-4": 1.3843593996238477,
+      "-3": 0.3531753501814384,
+      "-2": 0.028470989960261296,
+      "-1": 0.3829104358391823,
+      "0": 1.2875509909328964,
+      "1": 2.6127038409671464,
+      "2": 4.114466578296556,
+      "3": 5.588113373261128,
+      "4": 7.155121134108061,
+      "5": 8.15723946592318,
+      "6": 10.432019805187503
+    }
+  },
+  "resamples": 2000,
+  "best_shift_by_period": {
+    "2013-01": -1.0,
+    "2013-02": -1.0,
+    "2013-03": -1.0,
+    "2013-04": 1.0,
+    "2013-05": 1.0,
+    "2013-06": 1.0,
+    "2013-07": 1.0,
+    "2013-08": 1.0,
+    "2013-09": 1.0,
+    "2013-10": 1.0,
+    "2013-11": -1.0,
+    "2013-12": -4.0,
+    "14 days before 31 March": -1.0,
+    "14 days after 31 March": NaN,
+    "14 days before 27 October": 1.0,
+    "14 days after 27 October": -1.0
+  }
+}

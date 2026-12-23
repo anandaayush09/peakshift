@@ -1,0 +1,16 @@
+{
+  "households": 5566,
+  "zero_share_quantiles": {
+    "p50": 0.0,
+    "p90": 0.008856999702118805,
+    "p99": 0.2825700074534355,
+    "p100": 0.9999679353576811
+  },
+  "households_with_zero_share_over": {
+    "0.05": 320,
+    "0.1": 194,
+    "0.5": 26
+  },
+  "households_with_no_zero": 3919,
+  "households_with_one_reading_only": 5
+}

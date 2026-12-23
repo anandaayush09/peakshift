@@ -58,6 +58,41 @@ Each household's 2013 consumption priced at the dToU schedule against 14.228p fl
 
 Milestone 1 reports the mean kWh per half-hour in 2013 by group and price band. It is descriptive only. It does not remove the difference between volunteers and non-volunteers and I will not call it an effect.
 
+## Timestamp check (milestone 2)
+
+Written on 2026-12-22, before the test below was run. What I had already seen: the readings have 48 half-hours on every day, including 31 March and 27 October 2013, and `Tariffs.xlsx` has exactly 17,520 rows. The labels come in three-hour blocks that start at 23:00, 02:00, 05:00, 08:00, 11:00, 14:00, 17:00 and 20:00 as written, in every month. I had not yet compared any group with the labels moved.
+
+**Question.** Do the readings and the High, Low and Normal labels use the same clock? If the readings are UTC and the labels are London time, every label from April to October is one hour (two half-hours) off.
+
+**Data.** The 2013 group profile from milestone 1: kWh sums and reading counts by group, date, half-hour and band, with no household in it.
+
+**Test.**
+1. For every half-hour t, let r(t) be the mean kWh of the ToU group divided by the mean kWh of the Std group. The Std group never saw the prices, so it takes out the time of day and the weather.
+2. For each shift s from -4 to +4 half-hours, give t the label that the file has at t + s half-hours. Let High(s) be the mean of r(t) over the half-hours labelled High, and Low(s) the same for Low.
+3. The right alignment should have the lowest High(s) and the highest Low(s), because ToU households use less when the price is high and more when it is low.
+4. Do this separately for winter (1 January to 30 March and 28 October to 31 December) and summer (1 April to 26 October). The two days when the clocks changed are left out.
+5. Each gap, such as High(s) minus High(0), gets a 95 percent interval from 2,000 resamples of whole days.
+
+**Decision, fixed now.**
+- The clocks agree as written if, in both seasons, no shift has a High(s) below High(0) with an interval for the gap that excludes zero.
+- If in winter shift 0 is the best but in summer another shift s has High(s) below High(0) with an interval that excludes zero, the summer labels are offset by s half-hours (s = +2 means the labels are London time and the readings are UTC). From then on the join adds that shift for the summer dates, and I record it under "Deviations" with the date.
+- Anything else, such as winter not at 0, a flat curve, or High and Low disagreeing, is reported as unresolved. I then do not trust any result by band until it is resolved.
+
+**Second look, readings only.** For the Std group, I compare the average daily profile of winter (December to February) with summer (June to August) over 05:00 to 10:00 and report the shift that makes them most alike. A shift of 0 fits readings in London time and a shift near -2 fits readings in UTC. This is a clue about the readings, not the decision above.
+
 ## Deviations
 
-None yet.
+- **2026-12-22, timestamp convention.** The check above came out **unresolved** under the rule I fixed first. In winter the best shift is -1 (30 minutes), not 0, for both High and Low, and the intervals exclude zero. In summer the best shift is +1. Results are in `results/m2_clock_test.csv` and `results/m2_clock_test.json`.
+  - What I looked at after seeing that, and which is not part of the rule (`results/m2_clock_by_month.csv`): the best shift is -1 in January to March, +1 in April to October and -1 in November. In the fortnight before 27 October it is +1 and in the fortnight after it is -1. The readings-only check gives a lag of -2 half-hours. December has too little contrast to say (its best shift jumps to -4), and the fortnight after 31 March has no High or Low half-hours.
+  - A reading that fits all of it: the readings are in UTC and the labels are in London time, which differ by two half-hours in summer, and a reading is stamped at the end of its half-hour while a label is stamped at its start, which is one half-hour. The one half-hour part could also be households reacting late to a price. I cannot tell the two apart from the data, and I have not checked the data set's documentation.
+  - From now on a reading is joined to the label at its London local time minus 30 minutes. Milestone 3 repeats its main result with the labels as written and with the alignment moved by one half-hour either way. The alignment was chosen from 2013 data that also holds the outcome, so it can only make the response to High and Low look a little larger, and I say so wherever I use it.
+  - Until a result is rerun with this alignment, every number by band that uses the labels as written (milestone 1) is as written, not aligned.
+- **2026-12-23, what the data audit changes.** Details and numbers are in `docs/data_audit.md`. Nothing below is applied before it is listed here.
+  - **Rows removed.** Null kWh values and rows off the half-hour grid are the same 5,560 rows. The plan already removes null values, so no count changes. The 12 removed in 2013 are among them.
+  - **No cap on kWh, no zeros removed.** The largest reading is 10.76 kWh, under the 11.5 kWh a 100 A supply allows in half an hour. Zero is a possible reading (2,002,920 of them, 1.19 percent), so it stays.
+  - **What "90 days" means.** At least 4,320 readings (90 times 48) after null values and repeats are removed, in 2012 and in 2013. Under this rule 3,917 of 4,411 Std households and 1,004 of 1,117 ToU households with 2013 readings remain.
+  - **Sensitivity runs added for milestone 3**, each reported next to the main result: (a) without the 26 households whose readings are more than half zero; (b) only households with at least 180 days of readings in 2012 (8,640 readings), because households joined all through 2012 and many have a short before period; (c) the 2013 half of the 90-day rule dropped, as already planned.
+  - **The event study shows how many households contribute in each month**, since the 2012 sample grows from 63 Std and 13 ToU households on 30 November 2011 to 4,403 and 1,116 on 31 October 2012.
+  - **No missing readings are filled in.** The models use the readings that exist.
+  - **Weighting.** The ratio of ToU to Std mean use differs by at most 0.003 between weighting by readings and weighting by households, so the choice does not change the headline. Both are reported in milestone 3.
+
