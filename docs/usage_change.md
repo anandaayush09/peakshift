@@ -71,7 +71,7 @@ With the chosen alignment the High share is 5.8 percent below what it would have
 
 **What I understand.** Both comparisons say the same thing under every alignment: ToU households used less when the price was high and more when it was low. The second needs no 2012 data, so it does not depend on the two groups having moved together over time. The alignment I chose gives the largest figures, which is expected because I chose it on 2013 data. Part of what left High half-hours may have gone to Normal ones next to them, which makes the High figure in the second comparison look larger than the net saving.
 
-The trial report (UK Power Networks, close-down report) gives an average response of about 50 W. My High figure with the chosen alignment, 0.0146 kWh per half-hour, is about 29 W. I have not checked how theirs was measured, so I compare no further.
+The trial report (UK Power Networks, close-down report) gives an average response of about 50 W. My High figure with the chosen alignment, 0.0146 kWh per half-hour, is about 29 W. The same report also gives 56 W in winter and 34 W in summer for the response to High prices, which is closer to mine. I have not checked how either was measured, so I compare no further.
 
 ## What this does not show
 
