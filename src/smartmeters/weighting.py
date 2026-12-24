@@ -18,7 +18,7 @@ import pandas as pd
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 
-from smartmeters.compare import UNMATCHED, bands_table
+from smartmeters.compare import UNMATCHED, bands_table, clean_readings
 from smartmeters.spark import get_spark
 from smartmeters.tariffs import read_bands
 
@@ -37,8 +37,7 @@ def household_band_sums(
     frames = []
     for month in months:
         frames.append(
-            readings.where((F.col("month") == month) & F.col("kwh").isNotNull())
-            .dropDuplicates(["household_id", "ts", "tariff_group", "kwh"])
+            clean_readings(readings.where(F.col("month") == month))
             .join(band_table, "ts", "left")
             .groupBy("household_id", "tariff_group", F.coalesce("band", F.lit(UNMATCHED)).alias("band"))
             .agg(F.count(F.lit(1)).alias("readings"), F.sum("kwh").alias("sum_kwh"))

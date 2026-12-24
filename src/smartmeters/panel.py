@@ -15,10 +15,10 @@ from pathlib import Path
 
 import pandas as pd
 from pyspark import StorageLevel
-from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql import Column, DataFrame, SparkSession
 from pyspark.sql import functions as F
 
-from smartmeters.compare import bands_table
+from smartmeters.compare import bands_table, clean_readings
 from smartmeters.spark import get_spark
 from smartmeters.tariffs import read_bands
 
@@ -39,17 +39,22 @@ def label_lookup(bands: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([copy[copy["ts"].dt.year == 2012], bands], ignore_index=True)
 
 
-def prepared(readings: DataFrame, lookup: DataFrame) -> DataFrame:
-    """Clean one month of readings and attach the day and the four labels.
+def local_half_hour() -> Column:
+    """London time at the start of a reading's half-hour: stamps are read as UTC and mark the end."""
+    return F.from_utc_timestamp("ts", "Europe/London") - F.expr("INTERVAL 30 MINUTES")
 
-    Cleaning matches compare.build_profile: null kWh removed, then exact repeats.
-    """
+
+def slot_of(column: str) -> Column:
+    """Half-hour of the day, 0 to 47."""
+    return (F.hour(column) * 2 + F.floor(F.minute(column) / 30)).cast("int")
+
+
+def prepared(readings: DataFrame, lookup: DataFrame) -> DataFrame:
+    """Clean one month of readings and attach the day and the four labels."""
     half = F.expr("INTERVAL 30 MINUTES")
-    aligned = F.from_utc_timestamp("ts", "Europe/London") - half
     out = (
-        readings.where(F.col("kwh").isNotNull())
-        .dropDuplicates(["household_id", "ts", "tariff_group", "kwh"])
-        .withColumn("aligned_ts", aligned)
+        clean_readings(readings)
+        .withColumn("aligned_ts", local_half_hour())
         .withColumn("day", F.to_date("aligned_ts"))
         .where(F.year("day").isin(*YEARS))
     )
@@ -83,7 +88,7 @@ def day_rows(clean: DataFrame) -> DataFrame:
 
 def slot_rows(clean: DataFrame) -> DataFrame:
     """2013 sums per household, month, half-hour of the day, label version and band."""
-    slot = (F.hour("aligned_ts") * 2 + F.floor(F.minute("aligned_ts") / 30)).cast("int")
+    slot = slot_of("aligned_ts")
     versions = F.array(
         *[F.struct(F.lit(v).alias("version"), F.col(f"band_{v}").alias("band")) for v in VERSIONS]
     )
@@ -104,7 +109,8 @@ def slot_rows(clean: DataFrame) -> DataFrame:
 
 def month_contrast(slots: DataFrame) -> DataFrame:
     """For one month: per household, version and band, the sum of (band mean - Normal mean) x band readings
-    over half-hours of the day that have both, and the sum of those readings."""
+    over half-hours of the day that have both, the same sum of the Normal mean alone (usual use), and
+    the sum of those readings."""
     cells = slots.groupBy("version", *KEYS, "slot").agg(
         *[
             F.sum(F.when(F.col("band") == band, F.col(value)).otherwise(0)).alias(f"{band}_{value}")
@@ -114,12 +120,14 @@ def month_contrast(slots: DataFrame) -> DataFrame:
     )
     parts = []
     for band in ("High", "Low"):
-        difference = F.col(f"{band}_kwh") / F.col(f"{band}_n") - F.col("Normal_kwh") / F.col("Normal_n")
+        usual = F.col("Normal_kwh") / F.col("Normal_n")
+        difference = F.col(f"{band}_kwh") / F.col(f"{band}_n") - usual
         parts.append(
             cells.where((F.col(f"{band}_n") > 0) & (F.col("Normal_n") > 0))
             .groupBy("version", *KEYS)
             .agg(
                 F.sum(difference * F.col(f"{band}_n")).alias("weighted"),
+                F.sum(usual * F.col(f"{band}_n")).alias("usual_weighted"),
                 F.sum(f"{band}_n").alias("weight"),
             )
             .withColumn("band", F.lit(band))
@@ -128,10 +136,12 @@ def month_contrast(slots: DataFrame) -> DataFrame:
 
 
 def combine_contrast(monthly: pd.DataFrame) -> pd.DataFrame:
-    """Add the months up and divide: one difference per household, version and band."""
-    total = monthly.groupby(["version", "band", *KEYS], as_index=False)[["weighted", "weight"]].sum()
+    """Add the months up and divide: one difference and usual use per household, version and band."""
+    sums = ["weighted", "usual_weighted", "weight"]
+    total = monthly.groupby(["version", "band", *KEYS], as_index=False)[sums].sum()
     total["difference_kwh"] = total["weighted"] / total["weight"]
-    return total.drop(columns="weighted")
+    total["usual_kwh"] = total["usual_weighted"] / total["weight"]
+    return total.drop(columns=["weighted", "usual_weighted"])
 
 
 def boundary_counts(readings: DataFrame) -> tuple[int, int]:
@@ -140,10 +150,9 @@ def boundary_counts(readings: DataFrame) -> tuple[int, int]:
     for year in (2013, 2014):
         stamp = F.to_timestamp(F.lit(f"{year}-01-01 00:00:00"))
         counts.append(
-            readings.where((F.col("year") == year) & (F.col("month") == 1) & (F.col("ts") == stamp))
-            .where(F.col("kwh").isNotNull())
-            .dropDuplicates(["household_id", "ts", "tariff_group", "kwh"])
-            .count()
+            clean_readings(
+                readings.where((F.col("year") == year) & (F.col("month") == 1) & (F.col("ts") == stamp))
+            ).count()
         )
     return counts[0], counts[1]
 
