@@ -161,3 +161,4 @@ Written on 2026-12-22, before the test below was run. What I had already seen: t
   - **Moving use.** A share of the reader's High use, from 0 to 100 percent, is charged at the Normal price instead. A second choice applies the change in the High and Low shares of use that milestone 3 measured for price-group households.
   - **Check.** For all homes with nothing moved, the mean and median yearly saving must equal the milestone 4 figures.
   - **Labels.** The screen shows the chosen alignment and says how far the other three move the middle figure.
+  - **Added 2026-12-24, after the check first stopped the step.** Some flat-price households with enough readings used nothing in 2013. A saving per kWh does not exist for them, so they are left out of the screen's figures. The check counts them as saving nothing, as the milestone 4 bills do.
