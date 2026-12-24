@@ -126,3 +126,29 @@ Written on 2026-12-22, before the test below was run. What I had already seen: t
   - **Scores.** The rank (Spearman) correlation between a rule and the cut; the share of the total cut found in the fifth of households the rule puts first (20 percent is what random picking gives); and the root mean squared error, with the mean absolute error beside it, of a straight line on the one input against giving every household the average of the training households, in 5 folds with 5 seeds (0 to 4). Intervals come from 2,000 resamples of households.
   - **A rule works** if its rank correlation has a 95 percent interval wholly above zero (more evening use, or a bigger household, means a bigger cut) and the gap between that correlation in the ToU and in the flat group also has an interval wholly above zero. Otherwise I say that I cannot tell.
   - **Labels.** The cut is computed under all four alignments. The inputs do not depend on the price labels.
+- **2026-12-24, rules fixed before any model is fitted (milestone 6).**
+  - **What I already know.** The milestone 5 results on the 753 working households: rank correlation 0.13 for evening share and 0.15 for size, 27 and 32 percent of the total cut in the top fifth, and 60 percent when a household is ranked by its own cut in other months. The 251 sealed households have not been scored.
+  - **Target, households, folds, scores.** As in milestone 5: the cut in kWh, the 753 working households, 5 folds with seeds 0 to 4, rank correlation as the main score, with the share of the total cut in the top fifth and the root mean squared error beside it.
+  - **Inputs.** Eleven, all from readings of 1 October to 31 December 2012, so each is known before the first changing price. Clock times are London time.
+    1. Size: mean kWh per half-hour.
+    2. Evening share: share of kWh from 17:00 to 20:00.
+    3. Night share: 00:00 to 06:00.
+    4. Morning share: 06:00 to 09:00.
+    5. Late share: 20:00 to 23:00.
+    6. Weekend ratio: mean use at weekends over mean use on weekdays.
+    7. Peak: the highest half-hour of the household's average day over its mean.
+    8. Base: the lowest half-hour of its average day over its mean.
+    9. December ratio: mean use in December over October.
+    10. Day variation: standard deviation of daily kWh over its mean, on days with all 48 readings.
+    11. Low days: share of those days with less than half the household's median day.
+    An input that cannot be computed, such as a ratio to zero, gets the median of the training households.
+  - **Models.** Three kinds, 11 settings in all. Ridge regression on the rank of each input among the training households, with penalty 1000, 100, 10 or 1. Random forest of 500 trees, a third of the inputs tried at each split, with at least 50, 25 or 10 households in a leaf. Gradient boosting at learning rate 0.05 with at least 20 households in a leaf: 3 or 8 leaves a tree, 50 or 150 trees.
+  - **Extreme households.** For fitting only, a cut beyond the 1st or 99th percentile of the training households is pulled in to that percentile. Scores always use the real cuts.
+  - **Choosing settings.** Inside each training part, by 5 inner folds and the average rank correlation over them. The household being scored never takes part in choosing. On a tie the earlier setting in the list above wins, which is the more restrained one.
+  - **Score of a model.** For each seed every household is predicted by a model that did not see it, less the average of that model's training cuts, so that differences between folds do not count as skill. The score is the average over the five seeds. The error uses the full prediction.
+  - **Bars.** The size rule, and a straight line on evening share and size together, fitted in the same folds.
+  - **Winner.** The highest average rank correlation. If a simpler kind is within 0.01 it wins instead; simpler means ridge, then forest, then boosting.
+  - **A model does better** if its lead in rank correlation over both bars has a 95 percent interval wholly above zero (2,000 resamples of households), and its rank correlation is also clearly higher than the same model reaches on flat-price households. Otherwise I say that I found no clear gain.
+  - **Sealed households, once.** The winner, its settings and the comparison are committed first. Then the winner is fitted on all 753 and scored on the 251, next to both rules, the straight line and the average. A lead over both bars with an interval above zero confirms a gain; a positive lead whose interval includes zero only points the same way; anything else does not confirm it. The code refuses to do this twice, and I report what comes out.
+  - **What the sample can show.** By a rough calculation the 753 can show a lead of about 0.09 in rank correlation and the 251 about 0.16. A smaller gain could be missed.
+  - **Also reported for the winner:** how much of the score is lost when one input is shuffled among the held-out households; the score for the smallest, middle and largest third of households; and what the largest 5 percent of errors have in common. The comparison is repeated under the other three alignments, but the winner is chosen on the main one.

@@ -47,7 +47,7 @@ A quarter of the price-group households (251) are sealed away. I will use them o
 
 | | Evening share | Size |
 |---|---|---|
-| Rank correlation with the cut (95 percent interval) | 0.13 (0.06 to 0.20) | 0.15 (0.07 to 0.22) |
+| Rank correlation with the cut (95 percent interval) | 0.13 (0.05 to 0.20) | 0.15 (0.07 to 0.22) |
 | The same in the flat group | 0.04 | -0.08 |
 | Share of the total cut in the top fifth (random is 20) | 27 percent (21 to 35) | 32 percent (23 to 41) |
 | Error of a straight line, against guessing the average | 0.7 percent lower | 0.6 percent lower |

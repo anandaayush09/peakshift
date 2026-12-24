@@ -1,0 +1,75 @@
+{
+  "households": 251,
+  "winner": "forest",
+  "setting": {
+    "min_samples_leaf": 50
+  },
+  "verdict": "does not confirm a gain",
+  "rmse_average_guess": 0.028517234467940786,
+  "scores": [
+    {
+      "name": "evening_rule",
+      "rank": 0.1523513564788465,
+      "rank_low": 0.023334954119317016,
+      "rank_high": 0.2825471104746298,
+      "top_fifth_share": 0.25961050489906323,
+      "top_fifth_low": 0.14865937924471495,
+      "top_fifth_high": 0.37227733801491286,
+      "lead_size_rule": null,
+      "lead_size_rule_low": null,
+      "lead_size_rule_high": null,
+      "lead_two_rule_line": null,
+      "lead_two_rule_line_low": null,
+      "lead_two_rule_line_high": null,
+      "rmse": null
+    },
+    {
+      "name": "size_rule",
+      "rank": 0.28303471826977805,
+      "rank_low": 0.15168602584749522,
+      "rank_high": 0.405266319752705,
+      "top_fifth_share": 0.4029015078335486,
+      "top_fifth_low": 0.26426068434539857,
+      "top_fifth_high": 0.5092481286317941,
+      "lead_size_rule": null,
+      "lead_size_rule_low": null,
+      "lead_size_rule_high": null,
+      "lead_two_rule_line": null,
+      "lead_two_rule_line_low": null,
+      "lead_two_rule_line_high": null,
+      "rmse": null
+    },
+    {
+      "name": "two_rule_line",
+      "rank": 0.265677859988617,
+      "rank_low": 0.12958815464888127,
+      "rank_high": 0.3968460062216294,
+      "top_fifth_share": 0.43351307108823467,
+      "top_fifth_low": 0.3064107292731242,
+      "top_fifth_high": 0.5441566564490994,
+      "lead_size_rule": null,
+      "lead_size_rule_low": null,
+      "lead_size_rule_high": null,
+      "lead_two_rule_line": null,
+      "lead_two_rule_line_low": null,
+      "lead_two_rule_line_high": null,
+      "rmse": 0.02695046936839225
+    },
+    {
+      "name": "forest",
+      "rank": 0.27477139062796435,
+      "rank_low": 0.14165625795068898,
+      "rank_high": 0.40373473194410503,
+      "top_fifth_share": 0.43447718324193,
+      "top_fifth_low": 0.3090992482413677,
+      "top_fifth_high": 0.5465697555072124,
+      "lead_size_rule": -0.0082633276418137,
+      "lead_size_rule_low": -0.1065582202189113,
+      "lead_size_rule_high": 0.09521155763701034,
+      "lead_two_rule_line": 0.00909353063934737,
+      "lead_two_rule_line_low": -0.07733282076961663,
+      "lead_two_rule_line_high": 0.09356458715709096,
+      "rmse": 0.027127561933921795
+    }
+  ]
+}
