@@ -11,7 +11,7 @@ The households chose to join the price group, so comparisons with the others sho
 | 1 | Does a simple comparison of the two groups run from raw data to a chart? | The raw zip runs through to a table of 2013 means and a Power BI page that draws it. See below. |
 | 2 | Can the data be trusted? | Mostly. The readings and the price labels are half an hour apart in a way that changes with the clock change, 5,560 rows are not readings, no value is impossible, and households joined through 2012. See below and [docs/data_audit.md](docs/data_audit.md). |
 | 3 | Did usage change? | Yes, mostly in timing. Price-group households moved use from High half-hours to Low ones and used about 2.6 percent less in total, a smaller and less certain finding. See below and [docs/usage_change.md](docs/usage_change.md). |
-| 4 | What happened to bills? | Not started |
+| 4 | What happened to bills? | At listed prices a price-group household saved about 13 pounds a year against the flat price, part of it from the tariff being cheaper anyway. See below and [docs/bills.md](docs/bills.md). |
 | 5 | What can a simple rule say about who responds? | Not started |
 | 6 | Do models do better than that rule? | Not started |
 | 7 | Can a reader try a what-if on their own bill? | Not started |
@@ -62,6 +62,16 @@ This rests on the two groups moving alike without the prices, and households cho
 
 ![The gap between the groups, month by month](docs/figures/m3_monthly_gap.svg)
 
+## Milestone 4: what happened to bills?
+
+I priced each household's readings at the changing prices and at the flat price. The full page is [docs/bills.md](docs/bills.md).
+
+- **Yearly cost.** At listed prices a price-group household saved 14 pounds a year on average (median 10) on a bill of about 480, and 86 percent of them paid less. The flat-price group, which never saw the prices, would have saved 8 pounds without changing anything, and about a quarter of it would have paid more.
+- **Why they saved.** On the milestone 3 households the price group's 13.4 pounds splits into about 8.8 that goes with moving use to cheaper times and 4.6 from the tariff itself. The 2012 check for this split failed, so it is an association. Compared with the flat group instead, the part from habits is about 6 pounds.
+- **Not paid amounts.** A safety net meant nobody paid more than on the old tariff. Standing charges and VAT are left out.
+
+![What price-group households saved](docs/figures/m4_split.svg)
+
 ## What I measured while running it
 
 The sizes, times and memory below are from the files in [results](results), written by the code, except the time of the household by day table. The operating system and Docker are what I used.
@@ -91,7 +101,7 @@ You need Docker. The data is not in this repository, so download two files from 
 
 I ran everything with 3,921,321,984 bytes of memory for the Docker VM, and the peaks used 83.7 and 89.9 percent of it (see below). I have not tried a smaller setting, so it may fail.
 
-Build the image and run the 90 tests:
+Build the image and run the 96 tests:
 
 ```sh
 docker compose build
@@ -133,6 +143,14 @@ docker compose run --rm app python -m smartmeters.usage_change answer
 docker compose run --rm app python -m smartmeters.usage_change charts
 ```
 
+Then milestone 4, which reads the same table. `before` looks at 2012 only and was run before `answer`.
+
+```sh
+docker compose run --rm app python -m smartmeters.bills before
+docker compose run --rm app python -m smartmeters.bills answer
+docker compose run --rm app python -m smartmeters.bills charts
+```
+
 `ingest` unzips the CSV and writes Parquet partitioned by year and month. `compare` writes the table above to `results/`. `export` writes the small tables that the Power BI report reads. Set `BI_DIR` to choose the folder for them, with a path that has no user name in it because Power BI saves the path inside its files. In PowerShell, run `$env:BI_DIR = "C:/bi/smart-meters"` first. In a Unix shell, put `BI_DIR=C:/bi/smart-meters` in front of the command. The report is the Power BI project `bi/smart_meters.pbip`. It needs Power BI Desktop on Windows and reads the files from `C:\bi\smart-meters`. Its design is in [docs/dashboard.md](docs/dashboard.md).
 
 ## Limits I know about
@@ -142,7 +160,7 @@ docker compose run --rm app python -m smartmeters.usage_change charts
 - **The mean is weighted by readings.** It is total kWh over total readings. I also computed the version that counts each household equally. The ToU to Std ratio differs by at most 0.003 between the two, so the choice does not change the picture.
 - **The ingest runs close to the memory limit.** In the second full run from the zip, the log held 14 lines of `java.lang.OutOfMemoryError: Java heap space` from Spark tasks. Spark ran those tasks again and the run finished with exactly the same counts and the same comparison table, at a peak of 83.4 percent of the Docker memory. I did not keep the log of the first run, so I do not know whether it had them too. A smaller Docker VM may fail.
 - **The second check covers one month.** February 2013 was rebuilt with pandas. The other eleven months rely on the same code. The check holds a whole month in memory, and the comparison run already used 89.9 percent of the Docker memory.
-- **Not yet verified.** I ran the Power BI formulas once, in Power BI Desktop: the matrix on page 1 read "match" against the Python table in all six group and band rows. After pressing Refresh in Desktop the matrix still read "match" in all six rows, but that reloaded the same files, not a new export. I have not run them on another machine. The CI workflow in `.github/workflows` has run on GitHub on my earlier pushes and finished with success. I read its status, not its log. The 90 tests pass on my machine.
+- **Not yet verified.** I ran the Power BI formulas once, in Power BI Desktop: the matrix on page 1 read "match" against the Python table in all six group and band rows. After pressing Refresh in Desktop the matrix still read "match" in all six rows, but that reloaded the same files, not a new export. I have not run them on another machine. The CI workflow in `.github/workflows` has run on GitHub on my earlier pushes and finished with success. I read its status, not its log. The 96 tests pass on my machine.
 
 ## Data
 
