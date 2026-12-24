@@ -1,0 +1,60 @@
+{
+  "households": {
+    "Std": 3918,
+    "ToU": 1004
+  },
+  "by_labels": {
+    "aligned": {
+      "outcome": "saving in pence per day",
+      "reference_month": 12,
+      "joint_test": {
+        "statistic": 32.49682388507215,
+        "df": 11,
+        "p_value": 0.0006345329039938164
+      },
+      "rejects_at_5_percent": true,
+      "household_days": 1169900,
+      "tou_mean_2012": 1.9667365985685723,
+      "largest_monthly_gap": 2.0560152532109055
+    },
+    "written": {
+      "outcome": "saving in pence per day",
+      "reference_month": 12,
+      "joint_test": {
+        "statistic": 27.927340673265363,
+        "df": 11,
+        "p_value": 0.0033213327771969264
+      },
+      "rejects_at_5_percent": true,
+      "household_days": 1169900,
+      "tou_mean_2012": 1.8598000048642105,
+      "largest_monthly_gap": 1.7516783409611958
+    },
+    "later": {
+      "outcome": "saving in pence per day",
+      "reference_month": 12,
+      "joint_test": {
+        "statistic": 32.461763673447486,
+        "df": 11,
+        "p_value": 0.0006428454903131346
+      },
+      "rejects_at_5_percent": true,
+      "household_days": 1169900,
+      "tou_mean_2012": 1.8038826631336413,
+      "largest_monthly_gap": 1.71668459237919
+    },
+    "earlier": {
+      "outcome": "saving in pence per day",
+      "reference_month": 12,
+      "joint_test": {
+        "statistic": 32.1514017652342,
+        "df": 11,
+        "p_value": 0.0007212047305628576
+      },
+      "rejects_at_5_percent": true,
+      "household_days": 1169900,
+      "tou_mean_2012": 2.3556985120017084,
+      "largest_monthly_gap": 2.1511298924288837
+    }
+  }
+}
