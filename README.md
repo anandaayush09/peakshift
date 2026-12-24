@@ -12,7 +12,7 @@ The households chose to join the price group, so comparisons with the others sho
 | 2 | Can the data be trusted? | Mostly. The readings and the price labels are half an hour apart in a way that changes with the clock change, 5,560 rows are not readings, no value is impossible, and households joined through 2012. See below and [docs/data_audit.md](docs/data_audit.md). |
 | 3 | Did usage change? | Yes, mostly in timing. Price-group households moved use from High half-hours to Low ones and used about 2.6 percent less in total, a smaller and less certain finding. See below and [docs/usage_change.md](docs/usage_change.md). |
 | 4 | What happened to bills? | At listed prices a price-group household saved about 13 pounds a year against the flat price, part of it from the tariff being cheaper anyway. See below and [docs/bills.md](docs/bills.md). |
-| 5 | What can a simple rule say about who responds? | Not started |
+| 5 | What can a simple rule say about who responds? | A little. Households differ and the difference is steady, but evening use and size before the prices find only a small part of it. See below and [docs/responders.md](docs/responders.md). |
 | 6 | Do models do better than that rule? | Not started |
 | 7 | Can a reader try a what-if on their own bill? | Not started |
 | 8 | Is it tested, checked and runnable by someone else? | Not started |
@@ -72,9 +72,20 @@ I priced each household's readings at the changing prices and at the flat price.
 
 ![What price-group households saved](docs/figures/m4_split.svg)
 
+## Milestone 5: who responded?
+
+I measured how much each price-group household cut its use when the price was High, and asked whether two facts from late 2012 could have picked those households out. The full page is [docs/responders.md](docs/responders.md).
+
+- **Households differ.** 23 percent cut more than 95 percent of flat-price households appear to, and a household's cut in odd months agrees with its cut in even months (rank correlation 0.40, against 0.01 in the flat group).
+- **Simple rules find a little.** Picking the fifth with the highest evening share finds 27 percent of the total cut, and the biggest fifth finds 32 percent, against 20 percent at random. Ranking households by their own response in other months finds 60 percent.
+- **Size is not responsiveness.** Bigger households cut more kWh, not a bigger share of their use.
+- **A quarter is held back.** 251 price-group households are not used yet, to test milestone 6.
+
+![How much of the total cut a ranking finds](docs/figures/m5_picked.svg)
+
 ## What I measured while running it
 
-The sizes, times and memory below are from the files in [results](results), written by the code, except the time of the household by day table. The operating system and Docker are what I used.
+The sizes, times and memory below are from the files in [results](results), written by the code, except the times of the two household tables. The operating system and Docker are what I used.
 
 | Item | Value |
 |---|---|
@@ -88,6 +99,7 @@ The sizes, times and memory below are from the files in [results](results), writ
 | Ingest peak memory | 3,283,517,440 bytes, 83.7 percent of the VM |
 | Comparison run time | profile 1,617 s, independent check 252 s |
 | Household by day table (milestone 3) | about 3 hours 28 minutes, from the start and end of its log |
+| Table per household (milestone 5) | about 20 minutes, from the start and end of its log |
 | Comparison peak memory | 3,524,448,256 bytes, 89.9 percent of the VM |
 
 The Parquet file has exactly as many rows as the CSV, but both counts come from the same Spark reader, so a line that reader skips is in neither. My own pandas count of the whole file, made outside this repository, was also 167,932,474 rows. As a second check, I rebuilt February 2013 with pandas and compared it with the Spark result: the reading counts are equal and the largest relative difference in a sum is 1.1e-16.
@@ -101,7 +113,7 @@ You need Docker. The data is not in this repository, so download two files from 
 
 I ran everything with 3,921,321,984 bytes of memory for the Docker VM, and the peaks used 83.7 and 89.9 percent of it (see below). I have not tried a smaller setting, so it may fail.
 
-Build the image and run the 97 tests:
+Build the image and run the 105 tests:
 
 ```sh
 docker compose build
@@ -151,6 +163,15 @@ docker compose run --rm app python -m smartmeters.bills answer
 docker compose run --rm app python -m smartmeters.bills charts
 ```
 
+Then milestone 5, which also reads the Parquet readings.
+
+```sh
+docker compose run --rm app python -m smartmeters.home_profile
+docker compose run --rm app python -m smartmeters.responders check
+docker compose run --rm app python -m smartmeters.responders rules
+docker compose run --rm app python -m smartmeters.responders charts
+```
+
 `ingest` unzips the CSV and writes Parquet partitioned by year and month. `compare` writes the table above to `results/`. `export` writes the small tables that the Power BI report reads. Set `BI_DIR` to choose the folder for them, with a path that has no user name in it because Power BI saves the path inside its files. In PowerShell, run `$env:BI_DIR = "C:/bi/smart-meters"` first. In a Unix shell, put `BI_DIR=C:/bi/smart-meters` in front of the command. The report is the Power BI project `bi/smart_meters.pbip`. It needs Power BI Desktop on Windows and reads the files from `C:\bi\smart-meters`. Its design is in [docs/dashboard.md](docs/dashboard.md).
 
 ## Limits I know about
@@ -160,7 +181,7 @@ docker compose run --rm app python -m smartmeters.bills charts
 - **The mean is weighted by readings.** It is total kWh over total readings. I also computed the version that counts each household equally. The ToU to Std ratio differs by at most 0.003 between the two, so the choice does not change the picture.
 - **The ingest runs close to the memory limit.** In the second full run from the zip, the log held 14 lines of `java.lang.OutOfMemoryError: Java heap space` from Spark tasks. Spark ran those tasks again and the run finished with exactly the same counts and the same comparison table, at a peak of 83.4 percent of the Docker memory. I did not keep the log of the first run, so I do not know whether it had them too. A smaller Docker VM may fail.
 - **The second check covers one month.** February 2013 was rebuilt with pandas. The other eleven months rely on the same code. The check holds a whole month in memory, and the comparison run already used 89.9 percent of the Docker memory.
-- **Not yet verified.** I ran the Power BI formulas once, in Power BI Desktop: the matrix on page 1 read "match" against the Python table in all six group and band rows. After pressing Refresh in Desktop the matrix still read "match" in all six rows, but that reloaded the same files, not a new export. I have not run them on another machine. The CI workflow in `.github/workflows` has run on GitHub on my earlier pushes and finished with success. I read its status, not its log. The 97 tests pass on my machine.
+- **Not yet verified.** I ran the Power BI formulas once, in Power BI Desktop: the matrix on page 1 read "match" against the Python table in all six group and band rows. After pressing Refresh in Desktop the matrix still read "match" in all six rows, but that reloaded the same files, not a new export. I have not run them on another machine. The CI workflow in `.github/workflows` has run on GitHub on my earlier pushes and finished with success. I read its status, not its log. The 105 tests pass on my machine.
 
 ## Data
 
