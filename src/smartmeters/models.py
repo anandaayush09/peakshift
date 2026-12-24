@@ -261,6 +261,13 @@ def compare(table: pd.DataFrame, kinds: tuple[str, ...] = tuple(SETTINGS)) -> tu
     return result, parts, draws
 
 
+def verdict(leads: list[float], lows: list[float]) -> str:
+    """What the sealed households say: the winner's leads over the bars and their lower interval ends."""
+    if min(lows) > 0:
+        return "confirms a gain"
+    return "points the same way" if min(leads) > 0 else "does not confirm a gain"
+
+
 def check_milestone_5(result: pd.DataFrame, published: pd.DataFrame) -> None:
     """The rules and the average guess must give back milestone 5's numbers, or the data has changed."""
     published = published[published["labels"] == "aligned"].set_index("rule")
@@ -440,20 +447,12 @@ def run_sealed(
     result, _ = summarise(scores, y)
     result["rmse"] = pd.Series({name: rmse(guess, y) for name, guess in guesses.items()})
     best = result.loc[chosen["winner"]]
-    leads = [best[f"lead_{b}"] for b in BARS]
-    verdict = (
-        "confirms a gain"
-        if all(best[f"lead_{b}_low"] > 0 for b in BARS)
-        else "points the same way"
-        if min(leads) > 0
-        else "does not confirm a gain"
-    )
     rows = result.reset_index().astype(object)
     summary = {
         "households": len(sealed),
         "winner": chosen["winner"],
         "setting": setting,
-        "verdict": verdict,
+        "verdict": verdict([best[f"lead_{b}"] for b in BARS], [best[f"lead_{b}_low"] for b in BARS]),
         "rmse_average_guess": rmse(np.full(len(y), work["cut"].mean()), y),
         "scores": rows.where(rows.notna(), None).to_dict("records"),
     }

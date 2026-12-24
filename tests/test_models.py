@@ -96,6 +96,12 @@ def test_a_simpler_kind_wins_when_it_is_close():
     assert models.winner_of({"ridge": 0.10, "forest": 0.12, "boosting": 0.20}) == "boosting"
 
 
+def test_the_sealed_verdict():
+    assert models.verdict([0.2, 0.1], [0.05, 0.01]) == "confirms a gain"
+    assert models.verdict([0.2, 0.1], [0.05, -0.01]) == "points the same way"
+    assert models.verdict([-0.008, 0.009], [-0.11, -0.08]) == "does not confirm a gain"
+
+
 def random_table(rng, households=400) -> pd.DataFrame:
     return pd.DataFrame(rng.uniform(size=(households, len(models.INPUTS))), columns=list(models.INPUTS))
 

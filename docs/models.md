@@ -77,6 +77,19 @@ The forest is 0.008 below size (interval -0.107 to 0.095) and 0.009 above the li
 - The model cannot foresee the few large households that cut a great deal. Much of what decides a household's response is not visible in how it used electricity beforehand.
 - Milestone 5 found that ranking households by their own response in other months finds 60 percent of the cut in the top fifth. The gap from 33 to 60 percent is not closed by these inputs.
 
+## Run record
+
+The settings, seeds, folds and inner scores of every run are in `results/m6_runs.csv`. The runs used:
+
+| Item | Value |
+|---|---|
+| Code | commit `47de3da` (`src/smartmeters/models.py`) |
+| Libraries | scikit-learn 1.10.0 and the rest of `uv.lock` |
+| Data: monthly figures per household | SHA-256 begins `07e6e1e001167e3f` |
+| Data: October to December 2012 profile | SHA-256 begins `a9b3bc1fb64fdc1b` (its files read together) |
+| Data: household by day table | SHA-256 begins `6c19e14aff4ff271` (its files read together) |
+| Seeds | 0 to 4 for the folds, 2026 for the sealed draw and the resamples |
+
 ## What this does not show
 
 - Households chose the price group, so this is about volunteers.
