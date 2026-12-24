@@ -22,8 +22,12 @@ POUND = "\u00a3"
 
 
 def pounds(amount: float) -> str:
-    sign = "-" if round(amount) < 0 else ""
-    return f"{sign}{POUND}{abs(amount):,.0f}"
+    return f"{POUND}{amount:,.0f}"
+
+
+def than_flat(saving: float) -> str:
+    """A saving in words, so that nobody has to read a minus sign."""
+    return f"{pounds(abs(saving))} {'more' if round(saving) < 0 else 'less'}"
 
 
 @st.cache_data
@@ -111,14 +115,15 @@ result = bill.quote(table, kwh, evening, move)
 left, right = st.columns(2)
 left.metric("A year at the flat price", pounds(result["flat"]))
 right.metric("A year at the changing prices", pounds(result["changing"]))
-word = "more" if round(result["saving"]) < 0 else "less"
-st.subheader(f"The middle home like yours would pay {pounds(abs(result['saving']))} a year {word}")
+st.subheader(f"The middle home like yours would pay {than_flat(result['saving'])} a year")
 st.write(
-    f"Homes use electricity at different times, so yours could differ. 9 in 10 homes like this would save "
-    f"between {pounds(result['saving_low'])} and {pounds(result['saving_high'])} a year (a minus means "
-    f"paying more). About {round(result['share_paying_less'] * 10)} in 10 would pay less."
+    "Homes use electricity at different times, so yours could differ. 9 in 10 homes like this would pay "
+    f"between {than_flat(result['saving_low'])} and {than_flat(result['saving_high'])} a year than at the "
+    f"flat price. About {round(result['share_paying_less'] * 10)} in 10 would pay less."
 )
 st.altair_chart(chart(table, kwh, evening, None if move == "trial" else int(move)), width="stretch")
+if move == "trial":
+    st.caption("The chart is about moving use. It does not show the trial households' change.")
 
 with st.expander("Where these numbers come from"):
     low, high = bill.other_labels(table, kwh, evening, move)
@@ -129,6 +134,6 @@ with st.expander("Where these numbers come from"):
         "- The trial households' change is what the price group did compared with the flat-price group: a "
         "little less use at expensive times and a little more at cheap times.\n"
         "- It is not certain how the price times line up with the meter readings. The other ways of lining "
-        f"them up put the middle figure between {pounds(low)} and {pounds(high)}.\n"
+        f"them up put the middle home between {than_flat(low)} and {than_flat(high)}.\n"
         "- Data: UK Power Networks, SmartMeter Energy Consumption Data in London Households, CC BY 4.0."
     )
