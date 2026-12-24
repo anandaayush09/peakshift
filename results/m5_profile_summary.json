@@ -1,0 +1,18 @@
+{
+  "window": [
+    "2012-10-01",
+    "2012-12-31"
+  ],
+  "window_by_group": {
+    "Std": {
+      "households": 4427,
+      "readings": 19180152
+    },
+    "ToU": {
+      "households": 1116,
+      "readings": 4853446
+    }
+  },
+  "households_with_a_monthly_figure": 5528,
+  "largest_gap_to_milestone_3_kwh": 9.996344030316351e-17
+}
