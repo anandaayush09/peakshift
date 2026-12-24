@@ -24,5 +24,8 @@ COPY --chown=app:app src ./src
 # The cache keeps downloaded packages between builds, so a new dependency does not fetch Spark again.
 RUN --mount=type=cache,target=/var/cache/uv,uid=1000,gid=1000 UV_CACHE_DIR=/var/cache/uv uv sync --frozen
 COPY --chown=app:app tests ./tests
+COPY --chown=app:app app ./app
+COPY --chown=app:app .streamlit ./.streamlit
+COPY --chown=app:app results/m7_whatif.csv ./results/
 
 CMD ["pytest", "-p", "no:cacheprovider"]

@@ -5,4 +5,7 @@
 !README.md
 !src/**
 !tests/**
+!app/**
+!.streamlit/config.toml
+!results/m7_whatif.csv
 **/__pycache__

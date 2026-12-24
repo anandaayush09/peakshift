@@ -1,6 +1,6 @@
 [project]
 name = "smartmeters"
-version = "0.6.0"
+version = "0.7.0"
 description = "Did dynamic electricity prices change how London households used power?"
 readme = "README.md"
 license = "MIT"
@@ -11,6 +11,7 @@ dependencies = [
     "pyarrow>=17",
     "openpyxl>=3.1",
     "scikit-learn>=1.10,<2",
+    "streamlit>=1.69,<2",
 ]
 
 [dependency-groups]
@@ -31,3 +32,4 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["app"]

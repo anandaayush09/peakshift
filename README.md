@@ -14,7 +14,7 @@ The households chose to join the price group, so comparisons with the others sho
 | 4 | What happened to bills? | At listed prices a price-group household saved about 13 pounds a year against the flat price, part of it from the tariff being cheaper anyway. See below and [docs/bills.md](docs/bills.md). |
 | 5 | What can a simple rule say about who responds? | A little. Households differ and the difference is steady, but evening use and size before the prices find only a small part of it. See below and [docs/responders.md](docs/responders.md). |
 | 6 | Do models do better than that rule? | Not clearly. The best model led the rules by less than the data can tell apart from zero, and on households held back until the end it did not beat size alone. See below and [docs/models.md](docs/models.md). |
-| 7 | Can a reader try a what-if on their own bill? | Not started |
+| 7 | Can a reader try a what-if on their own bill? | Yes, in a one-page app that runs locally. It puts the reader's yearly use through the 2013 prices. See below and [docs/what_if.md](docs/what_if.md). |
 | 8 | Is it tested, checked and runnable by someone else? | Not started |
 | 9 | Can a non-technical reader see the answer? | Not started |
 
@@ -93,6 +93,20 @@ I gave three kinds of model eleven habits from late 2012 and asked whether any o
 
 ![How well each method ranks households](docs/figures/m6_compare.svg)
 
+## Milestone 7: try it on your own use
+
+A one-page app takes a yearly figure in kWh and shows what it would have cost at the flat price and at the 2013 changing prices, with the range across homes. The full page is [docs/what_if.md](docs/what_if.md).
+
+- **Without changing anything,** the middle home using 3,100 kWh a year would have saved 6 pounds; 9 in 10 homes fall between paying 13 pounds more and 23 less.
+- **Timing matters.** Among homes with more evening use than most, only 47 percent would have paid less. Moving a tenth of their expensive-time use raises that to 84 percent.
+- **Limits.** 2013 prices, energy only, flat-price homes of one trial. Not advice.
+
+![The what-if app](docs/figures/m7_screen.jpg)
+
+```sh
+docker compose run --rm -p 127.0.0.1:8501:8501 app streamlit run app/streamlit_app.py --server.address 0.0.0.0 --browser.serverAddress localhost
+```
+
 ## What I measured while running it
 
 The sizes, times and memory below are from the files in [results](results), written by the code, except the times of the two household tables. The operating system and Docker are what I used.
@@ -104,7 +118,7 @@ The sizes, times and memory below are from the files in [results](results), writ
 | Missing values in the raw file | 5,560 readings that are the word "Null", none unreadable in any other way, no unreadable timestamps |
 | Repeated rows in the raw file | 115,453, all exact copies |
 | Machine | Docker Desktop on Windows 11 with 8 CPUs and 3,921,321,984 bytes of memory for the Docker VM |
-| Software | Python 3.12.16, Spark 4.3.0, scikit-learn 1.10.0 |
+| Software | Python 3.12.16, Spark 4.3.0, scikit-learn 1.10.0, Streamlit 1.69.0 |
 | Ingest run time | 2 hours 13 minutes in total: unzip 288 s, count 1,139 s, write 2,691 s, checks 3,865 s |
 | Ingest peak memory | 3,283,517,440 bytes, 83.7 percent of the VM |
 | Comparison run time | profile 1,617 s, independent check 252 s |
@@ -124,7 +138,7 @@ You need Docker. The data is not in this repository, so download two files from 
 
 I ran everything with 3,921,321,984 bytes of memory for the Docker VM, and the peaks used 83.7 and 89.9 percent of it (see below). I have not tried a smaller setting, so it may fail.
 
-Build the image and run the 113 tests:
+Build the image and run the 124 tests:
 
 ```sh
 docker compose build
@@ -191,6 +205,12 @@ docker compose run --rm app python -m smartmeters.models sealed
 docker compose run --rm app python -m smartmeters.models charts
 ```
 
+Then the figures behind the what-if app:
+
+```sh
+docker compose run --rm app python -m smartmeters.whatif
+```
+
 `ingest` unzips the CSV and writes Parquet partitioned by year and month. `compare` writes the table above to `results/`. `export` writes the small tables that the Power BI report reads. Set `BI_DIR` to choose the folder for them, with a path that has no user name in it because Power BI saves the path inside its files. In PowerShell, run `$env:BI_DIR = "C:/bi/smart-meters"` first. In a Unix shell, put `BI_DIR=C:/bi/smart-meters` in front of the command. The report is the Power BI project `bi/smart_meters.pbip`. It needs Power BI Desktop on Windows and reads the files from `C:\bi\smart-meters`. Its design is in [docs/dashboard.md](docs/dashboard.md).
 
 ## Limits I know about
@@ -200,7 +220,7 @@ docker compose run --rm app python -m smartmeters.models charts
 - **The mean is weighted by readings.** It is total kWh over total readings. I also computed the version that counts each household equally. The ToU to Std ratio differs by at most 0.003 between the two, so the choice does not change the picture.
 - **The ingest runs close to the memory limit.** In the second full run from the zip, the log held 14 lines of `java.lang.OutOfMemoryError: Java heap space` from Spark tasks. Spark ran those tasks again and the run finished with exactly the same counts and the same comparison table, at a peak of 83.4 percent of the Docker memory. I did not keep the log of the first run, so I do not know whether it had them too. A smaller Docker VM may fail.
 - **The second check covers one month.** February 2013 was rebuilt with pandas. The other eleven months rely on the same code. The check holds a whole month in memory, and the comparison run already used 89.9 percent of the Docker memory.
-- **Not yet verified.** I ran the Power BI formulas once, in Power BI Desktop: the matrix on page 1 read "match" against the Python table in all six group and band rows. After pressing Refresh in Desktop the matrix still read "match" in all six rows, but that reloaded the same files, not a new export. I have not run them on another machine. The CI workflow in `.github/workflows` has run on GitHub on my earlier pushes and finished with success. I read its status, not its log. The 113 tests pass on my machine.
+- **Not yet verified.** I ran the Power BI formulas once, in Power BI Desktop: the matrix on page 1 read "match" against the Python table in all six group and band rows. After pressing Refresh in Desktop the matrix still read "match" in all six rows, but that reloaded the same files, not a new export. I have not run them on another machine. The CI workflow in `.github/workflows` has run on GitHub on my earlier pushes and finished with success. I read its status, not its log. The 124 tests pass on my machine.
 
 ## Data
 

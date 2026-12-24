@@ -152,3 +152,13 @@ Written on 2026-12-22, before the test below was run. What I had already seen: t
   - **Sealed households, once.** The winner, its settings and the comparison are committed first. Then the winner is fitted on all 753 and scored on the 251, next to both rules, the straight line and the average. A lead over both bars with an interval above zero confirms a gain; a positive lead whose interval includes zero only points the same way; anything else does not confirm it. The code refuses to do this twice, and I report what comes out.
   - **What the sample can show.** By a rough calculation the 753 can show a lead of about 0.09 in rank correlation and the 251 about 0.16. A smaller gain could be missed.
   - **Also reported for the winner:** how much of the score is lost when one input is shuffled among the held-out households; the score for the smallest, middle and largest third of households; and what the largest 5 percent of errors have in common. The comparison is repeated under the other three alignments, but the winner is chosen on the main one.
+- **2026-12-24, what the what-if screen shows, fixed before it is built (milestone 7).**
+  - **Question.** What would the 2013 trial prices have done to a year's energy cost for a home that was on the flat price?
+  - **Homes behind it.** Flat-price households with at least 16,644 readings in 2013, as in the milestone 4 yearly bills. They never saw the changing prices.
+  - **A home's saving per kWh.** The flat price less its own average price at the changing prices, from the shares of its 2013 use in High and Low half-hours.
+  - **The reader's figure.** Their yearly kWh times that saving per kWh, for the middle home, with the 5th and 95th percentile across homes as the range. It is energy at listed prices only.
+  - **Evening use.** A reader can say how their evening use compares. The groups are thirds of the homes by the share of use from 17:00 to 20:00 in October to December 2012, or all homes if the reader is not sure.
+  - **Moving use.** A share of the reader's High use, from 0 to 100 percent, is charged at the Normal price instead. A second choice applies the change in the High and Low shares of use that milestone 3 measured for price-group households.
+  - **Check.** For all homes with nothing moved, the mean and median yearly saving must equal the milestone 4 figures.
+  - **Labels.** The screen shows the chosen alignment and says how far the other three move the middle figure.
+  - **Added 2026-12-24, after the check first stopped the step.** Some flat-price households with enough readings used nothing in 2013. A saving per kWh does not exist for them, so they are left out of the screen's figures. The check counts them as saving nothing, as the milestone 4 bills do.
