@@ -117,9 +117,12 @@ def bar_chart(
     title: str,
     x_label: str,
     y_label: str,
+    intervals: list[tuple[float, float]] | None = None,
 ) -> str:
-    """One bar per category, starting at zero."""
-    y_low, y_high = 0.0, max(values) * 1.05 if max(values) > 0 else 1.0
+    """One bar per category, up or down from zero. `intervals` draws a (low, high) line on each bar."""
+    ends = [0.0, *values, *(v for pair in intervals or [] for v in pair)]
+    top, bottom = max(ends), min(ends)
+    y_low, y_high = bottom * 1.05, top * 1.05 if top > bottom else 1.0
     parts = _frame(title, x_label, y_label)
     axis, to_y = _y_axis(y_low, y_high)
     parts += axis
@@ -128,8 +131,12 @@ def bar_chart(
     every = max(1, n // 12)
     for i, (label, value) in enumerate(zip(x_labels, values, strict=True)):
         x = LEFT + i * slot
-        box = f'x="{x + slot * 0.1:.1f}" y="{to_y(value):.1f}" width="{slot * 0.8:.1f}"'
-        parts.append(f'<rect {box} height="{to_y(0) - to_y(value):.1f}" fill="{COLOURS[0]}"/>')
+        box = f'x="{x + slot * 0.1:.1f}" y="{to_y(max(value, 0)):.1f}" width="{slot * 0.8:.1f}"'
+        parts.append(f'<rect {box} height="{abs(to_y(0) - to_y(value)):.1f}" fill="{COLOURS[0]}"/>')
+        if intervals:
+            low, high = intervals[i]
+            middle = f'x1="{x + slot / 2:.1f}" x2="{x + slot / 2:.1f}"'
+            parts.append(f'<line {middle} y1="{to_y(low):.1f}" y2="{to_y(high):.1f}" stroke="#000"/>')
         if i % every == 0:
             parts.append(_text(x + slot / 2, HEIGHT - BOTTOM + 16, label))
     return "\n".join(parts + ["</svg>"])

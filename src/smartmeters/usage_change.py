@@ -2,6 +2,7 @@
 
     python -m smartmeters.usage_change pretrend   # 2012 only, run and committed first
     python -m smartmeters.usage_change answer     # 2012 against 2013
+    python -m smartmeters.usage_change charts     # draw docs/figures/m3_*.svg from the result files
 
 The rules are in docs/analysis_plan.md (Main model and the 2026-12-24 entry).
 """
@@ -16,6 +17,7 @@ import pandas as pd
 
 from smartmeters.did import Z_95, fit, joint_test
 from smartmeters.panel import VERSIONS
+from smartmeters.svgplot import bar_chart, line_chart
 from smartmeters.weighting import MIN_READINGS
 
 PANEL_DIR = Path("/scratch/panel")
@@ -283,8 +285,34 @@ def run_answer(
     return summary
 
 
+def run_charts(results_dir: Path = RESULTS_DIR, figures_dir: Path = Path("/work/docs/figures")) -> None:
+    gap = pd.read_csv(results_dir / "m3_monthly_gap.csv")
+    name = "ToU minus Std"
+    svg = line_chart(
+        list(gap["month"]),
+        {name: list(gap["estimate"])},
+        "Gap between the groups, month by month",
+        "Month",
+        "kWh per half-hour, against December 2012",
+        bands={name: (list(gap["low"]), list(gap["high"]))},
+    )
+    (figures_dir / "m3_monthly_gap.svg").write_text(svg + "\n", encoding="utf-8")
+
+    rows = pd.read_csv(results_dir / "m3_usage_change.csv")
+    shares = rows[rows["outcome"].str.endswith("share_points")]
+    svg = bar_chart(
+        [f"{o.split('_')[0].title()}, {v}" for o, v in zip(shares["outcome"], shares["labels"], strict=True)],
+        list(shares["estimate"]),
+        "Change in the share of use, 2012 to 2013, ToU against Std",
+        "Price band and label alignment",
+        "Percentage points",
+        intervals=list(zip(shares["low"], shares["high"], strict=True)),
+    )
+    (figures_dir / "m3_share_change.svg").write_text(svg + "\n", encoding="utf-8")
+
+
 def main(argv: list[str]) -> None:
-    steps = {"pretrend": run_pretrend, "answer": run_answer}
+    steps = {"pretrend": run_pretrend, "answer": run_answer, "charts": run_charts}
     if len(argv) != 1 or argv[0] not in steps:
         raise SystemExit(f"usage: python -m smartmeters.usage_change [{'|'.join(steps)}]")
     steps[argv[0]]()

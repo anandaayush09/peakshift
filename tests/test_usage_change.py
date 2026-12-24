@@ -1,3 +1,5 @@
+from xml.etree import ElementTree
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -12,6 +14,7 @@ from smartmeters.usage_change import (
     plain_change,
     pretrend,
     readings_by_year,
+    run_charts,
     within_2013,
 )
 
@@ -138,3 +141,29 @@ def test_within_2013_is_the_gap_between_the_group_means():
     assert row["gap_kwh"] == pytest.approx(-0.05)
     assert row["low"] < row["gap_kwh"] < row["high"]
     assert (row["households_tou"], row["households_std"]) == (2, 2)
+
+
+def test_charts_are_well_formed_and_draw_falls_below_zero(tmp_path):
+    pd.DataFrame(
+        {"month": ["2012-11", "2012-12"], "estimate": [0.01, 0.0], "low": [0.0, 0.0], "high": [0.02, 0.0]}
+    ).to_csv(tmp_path / "m3_monthly_gap.csv", index=False)
+    pd.DataFrame(
+        {
+            "outcome": ["high_share_points", "low_share_points", "daily_kwh"],
+            "labels": ["aligned", "aligned", "none"],
+            "estimate": [-0.3, 0.4, -0.2],
+            "low": [-0.4, 0.3, -0.3],
+            "high": [-0.2, 0.5, -0.1],
+        }
+    ).to_csv(tmp_path / "m3_usage_change.csv", index=False)
+
+    run_charts(tmp_path, tmp_path)
+
+    ElementTree.parse(tmp_path / "m3_monthly_gap.svg")
+    bars = ElementTree.parse(tmp_path / "m3_share_change.svg").getroot()
+    drawn = [e for e in bars.iter("{http://www.w3.org/2000/svg}rect") if e.get("fill") == "#0072B2"]
+    assert len(drawn) == 2
+    # The falling bar starts where the rising bar ends: at zero.
+    fall, rise = drawn
+    assert float(fall.get("y")) == pytest.approx(float(rise.get("y")) + float(rise.get("height")), abs=0.2)
+    assert float(fall.get("height")) > 0

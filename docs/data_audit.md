@@ -98,7 +98,7 @@ The dated entries are under "Deviations" in `docs/analysis_plan.md`: the timesta
 
 ## What I did not check
 
-- The data set's own documentation for the timestamp convention.
+- The data set's own documentation for the timestamp convention. (Read later, for milestone 3: the data page and the trial report give no time zone.)
 - Why 5,521 null rows appear within one hour on 18 December 2012, and why whole days go missing together in June 2012 and January 2014.
 - Whether the household with the 13 readings above 10 kWh has a fault, a business or a large heating load.
 - Gaps that cross a month boundary, and whether missing days depend on the household's own use.

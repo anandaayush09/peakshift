@@ -170,14 +170,16 @@ def build_panel(
         clean.unpersist()
         print(f"panel {name} done", flush=True)
 
-    parts = spark.read.parquet(str(scratch_dir / "day_parts" / "*"))
+    # Reading the folder, not a "*" path, keeps Spark from logging a missing-file trace on a good run.
+    folder = spark.read.option("recursiveFileLookup", "true")
+    parts = folder.parquet(str(scratch_dir / "day_parts"))
     # A day can sit in two month files, so the parts are added up again.
     values = [c for c in parts.columns if c not in (*KEYS, "day")]
     parts.groupBy(*KEYS, "day").agg(*[F.sum(c).alias(c) for c in values]).write.mode("overwrite").parquet(
         str(scratch_dir / "days")
     )
 
-    slots = spark.read.parquet(str(scratch_dir / "slot_parts" / "*"))
+    slots = folder.parquet(str(scratch_dir / "slot_parts"))
     monthly = pd.concat(
         [month_contrast(slots.where(F.col("day_month") == m)).toPandas() for m in range(1, 13)],
         ignore_index=True,

@@ -39,6 +39,15 @@ ROWS = [
     ("B", "ToU", t(2013, 1, 1, 0, 0), 9.0),  # belongs to 31 December 2012
     ("B", "ToU", t(2014, 1, 1, 0, 0), 8.0),  # belongs to 31 December 2013
     ("B", "ToU", t(2012, 1, 1, 0, 0), 7.0),  # belongs to 2011: dropped
+    # One day in two month files.
+    ("C", "Std", t(2013, 1, 31, 23, 30), 1.0),
+    ("C", "Std", t(2013, 2, 1, 0, 0), 2.0),
+    # Clocks forward on 31 March: from then on 23:00 UTC is already midnight in London.
+    ("C", "Std", t(2013, 3, 31, 23, 0), 0.4),
+    ("C", "Std", t(2013, 3, 31, 23, 30), 0.6),
+    # The night before clocks go back on 27 October, still an hour ahead of UTC.
+    ("C", "Std", t(2013, 10, 26, 23, 0), 0.7),
+    ("C", "Std", t(2013, 10, 26, 23, 30), 0.8),
     # 2012 copy: 12 January 2012 takes the labels of 10 January 2013.
     ("B", "ToU", t(2012, 1, 12, 17, 30), 3.0),
 ]
@@ -76,6 +85,22 @@ def test_a_day_is_london_time_minus_half_an_hour(built):
     assert days.loc[("B", date(2012, 12, 31)), "kwh"] == 9.0
     assert days.loc[("B", date(2013, 12, 31)), "kwh"] == 8.0
     assert ("B", date(2011, 12, 31)) not in days.index
+
+
+def test_a_day_split_across_two_month_files_is_added_up(built):
+    _, days, _ = built
+
+    assert days.loc[("C", date(2013, 1, 31)), "readings"] == 2
+    assert days.loc[("C", date(2013, 1, 31)), "kwh"] == 3.0
+
+
+def test_days_around_the_clock_changes_follow_london_time(built):
+    _, days, _ = built
+
+    assert days.loc[("C", date(2013, 3, 31)), "kwh"] == 0.4
+    assert days.loc[("C", date(2013, 4, 1)), "kwh"] == 0.6
+    assert days.loc[("C", date(2013, 10, 26)), "kwh"] == 0.7
+    assert days.loc[("C", date(2013, 10, 27)), "kwh"] == 0.8
 
 
 def test_each_version_labels_its_own_half_hour(built):
@@ -123,12 +148,12 @@ def test_combine_weights_months_by_their_readings():
 def test_summary_reconciles_with_milestone_1_or_raises(built):
     tmp, _, _ = built
     spark = get_spark("test")
-    # Cleaned readings stamped in 2013: A has 5 after the repeat and null, B has 2 (4.0 and 9.0).
-    m1 = 7
+    # Cleaned readings stamped in 2013: A has 5 after the repeat and null, B has 2 (4.0 and 9.0), C has 6.
+    m1 = 13
 
     summary = summarize(spark, tmp / "readings", tmp / "scratch", m1)
 
-    assert summary["by_year"]["2013"]["readings"] == 7
+    assert summary["by_year"]["2013"]["readings"] == 13
     assert summary["stamped_midnight_1_jan_2013"] == 1 and summary["stamped_midnight_1_jan_2014"] == 1
     with pytest.raises(RuntimeError, match="do not match"):
         summarize(spark, tmp / "readings", tmp / "scratch", m1 + 1)
