@@ -1,0 +1,214 @@
+{
+  "households": {
+    "Std": 3918,
+    "ToU_used": 753,
+    "ToU_sealed": 251
+  },
+  "mean_cut_all_tou_kwh": 0.014592710057752895,
+  "by_labels": {
+    "aligned": {
+      "Std": {
+        "cut_kwh": {
+          "households": 3918,
+          "sd": 0.016777787810495465,
+          "interquartile_range": 0.014043829882628839
+        },
+        "percent_cut": {
+          "households": 3917,
+          "sd": 0.07293439529267581,
+          "interquartile_range": 0.07117830747379547
+        },
+        "mean_cut_kwh": -6.021500580215564e-20,
+        "odd_even_rank_correlation": {
+          "value": 0.007186332008092128,
+          "low": -0.02809028701371804,
+          "high": 0.04280480824227692
+        },
+        "highest_reachable_correlation": 0.1194575834239096
+      },
+      "ToU": {
+        "cut_kwh": {
+          "households": 753,
+          "sd": 0.03049008604955679,
+          "interquartile_range": 0.022375644923840185
+        },
+        "percent_cut": {
+          "households": 753,
+          "sd": 0.12494974025648113,
+          "interquartile_range": 0.11038372552504112
+        },
+        "mean_cut_kwh": 0.014428982076943184,
+        "odd_even_rank_correlation": {
+          "value": 0.3993030361763062,
+          "low": 0.32416648738232245,
+          "high": 0.47272456618891096
+        },
+        "highest_reachable_correlation": 0.7554581587524163
+      },
+      "beyond_flat_95th": {
+        "share": 0.22576361221779548,
+        "low": 0.19389110225763612,
+        "high": 0.2642762284196547
+      },
+      "beyond_flat_95th_percent_cut": {
+        "share": 0.2749003984063745,
+        "low": 0.24169986719787517,
+        "high": 0.3107569721115538
+      },
+      "distinguishable": true
+    },
+    "written": {
+      "Std": {
+        "cut_kwh": {
+          "households": 3918,
+          "sd": 0.01687092491681998,
+          "interquartile_range": 0.014113372250190232
+        },
+        "percent_cut": {
+          "households": 3917,
+          "sd": 0.07201104049423157,
+          "interquartile_range": 0.07135209325567235
+        },
+        "mean_cut_kwh": 7.084118329665369e-21,
+        "odd_even_rank_correlation": {
+          "value": 0.010401438839841811,
+          "low": -0.024316450717468636,
+          "high": 0.04539952445413967
+        },
+        "highest_reachable_correlation": 0.1434877183335033
+      },
+      "ToU": {
+        "cut_kwh": {
+          "households": 753,
+          "sd": 0.0277631495471692,
+          "interquartile_range": 0.020177240181551856
+        },
+        "percent_cut": {
+          "households": 753,
+          "sd": 0.11409407562760276,
+          "interquartile_range": 0.10564606840580876
+        },
+        "mean_cut_kwh": 0.012916764320024617,
+        "odd_even_rank_correlation": {
+          "value": 0.34959754637974993,
+          "low": 0.2733548456744947,
+          "high": 0.4258364693284109
+        },
+        "highest_reachable_correlation": 0.7197754766271955
+      },
+      "beyond_flat_95th": {
+        "share": 0.19787516600265603,
+        "low": 0.16729747675962814,
+        "high": 0.2297476759628154
+      },
+      "beyond_flat_95th_percent_cut": {
+        "share": 0.2642762284196547,
+        "low": 0.22841965471447542,
+        "high": 0.29485391766268243
+      },
+      "distinguishable": true
+    },
+    "later": {
+      "Std": {
+        "cut_kwh": {
+          "households": 3918,
+          "sd": 0.017028011647679513,
+          "interquartile_range": 0.014348781073631797
+        },
+        "percent_cut": {
+          "households": 3917,
+          "sd": 0.07365058557904268,
+          "interquartile_range": 0.07113479348860338
+        },
+        "mean_cut_kwh": -4.958882830765758e-20,
+        "odd_even_rank_correlation": {
+          "value": 0.005084082855663539,
+          "low": -0.03169512130688667,
+          "high": 0.042180123458611246
+        },
+        "highest_reachable_correlation": 0.10058196364461701
+      },
+      "ToU": {
+        "cut_kwh": {
+          "households": 753,
+          "sd": 0.02755133581881547,
+          "interquartile_range": 0.020640568128053982
+        },
+        "percent_cut": {
+          "households": 753,
+          "sd": 0.11429539015959787,
+          "interquartile_range": 0.1030790511748255
+        },
+        "mean_cut_kwh": 0.012816270565763515,
+        "odd_even_rank_correlation": {
+          "value": 0.3346213318181645,
+          "low": 0.25937910787602,
+          "high": 0.41189433816333415
+        },
+        "highest_reachable_correlation": 0.7081296490866356
+      },
+      "beyond_flat_95th": {
+        "share": 0.21115537848605578,
+        "low": 0.17795484727755645,
+        "high": 0.24169986719787517
+      },
+      "beyond_flat_95th_percent_cut": {
+        "share": 0.2549800796812749,
+        "low": 0.21912350597609562,
+        "high": 0.28950863213811423
+      },
+      "distinguishable": true
+    },
+    "earlier": {
+      "Std": {
+        "cut_kwh": {
+          "households": 3918,
+          "sd": 0.016577568116383733,
+          "interquartile_range": 0.013845681715998006
+        },
+        "percent_cut": {
+          "households": 3917,
+          "sd": 0.07175157835308255,
+          "interquartile_range": 0.07036861144869624
+        },
+        "mean_cut_kwh": -8.64262436219175e-19,
+        "odd_even_rank_correlation": {
+          "value": 0.0029223047048625534,
+          "low": -0.03312884679096435,
+          "high": 0.038461725018690246
+        },
+        "highest_reachable_correlation": 0.07633858426044789
+      },
+      "ToU": {
+        "cut_kwh": {
+          "households": 753,
+          "sd": 0.028745011979573538,
+          "interquartile_range": 0.019714116326178078
+        },
+        "percent_cut": {
+          "households": 753,
+          "sd": 0.1164765305351408,
+          "interquartile_range": 0.1068378767053213
+        },
+        "mean_cut_kwh": 0.0133084839675187,
+        "odd_even_rank_correlation": {
+          "value": 0.37634604648171804,
+          "low": 0.2997663132295411,
+          "high": 0.45210875138903606
+        },
+        "highest_reachable_correlation": 0.7395113723424125
+      },
+      "beyond_flat_95th": {
+        "share": 0.2098273572377158,
+        "low": 0.1752988047808765,
+        "high": 0.24169986719787517
+      },
+      "beyond_flat_95th_percent_cut": {
+        "share": 0.2656042496679947,
+        "low": 0.23240371845949534,
+        "high": 0.3041168658698539
+      },
+      "distinguishable": true
+    }
+  }
+}
