@@ -1,0 +1,19 @@
+{
+  "by_year": {
+    "2012": {
+      "readings": 60368044,
+      "household_days": 1262922,
+      "complete_days": 1238688,
+      "households": 5549
+    },
+    "2013": {
+      "readings": 93023802,
+      "household_days": 1939574,
+      "complete_days": 1916884,
+      "households": 5528
+    }
+  },
+  "stamped_midnight_1_jan_2013": 5508,
+  "stamped_midnight_1_jan_2014": 5093,
+  "matches_milestone_1": true
+}

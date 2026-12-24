@@ -42,9 +42,9 @@ A second clue comes from the gaps in step 4. There are 5,729 gaps of a day or mo
 
 **What I did.** I counted, per month and group, the rows whose time is not exactly on the hour or half-hour, the rows with no kWh, and the readings in each of the 48 half-hours of the day (`results/m2_audit_summary.json`, `results/m2_audit_odd_rows.csv`).
 
-**What I found.** All 48 half-hours of the day are present (3,493,065 to 3,613,931 rows each). 5,560 rows are off the grid, and they are exactly the 5,560 rows whose kWh is "Null". No row has both a value and an off-grid time. 5,548 of them fall in December 2012: 4,438 Std rows and 1,122 ToU rows, close to the number of households in each group, with 5,521 in the 15:00 hour and 678 distinct times. The first is 2012-12-18 15:13:26. Twelve are in 2013. None falls outside December 2012 and 2013.
+**What I found.** All 48 half-hours of the day are present (3,493,065 to 3,613,931 rows each). 5,560 rows are off the grid, and they are exactly the 5,560 rows whose kWh is "Null". No row has both a value and an off-grid time. 5,548 of them fall in December 2012: 4,431 Std rows and 1,117 ToU rows, close to the number of households in each group, with 668 distinct times. 5,521 of them are in the 15:00 hour of 18 December, and the first is 2012-12-18 15:13:26. 26 are on 19 December and 1 on 20 December. Twelve are in 2013. None falls outside December 2012 and 2013.
 
-**What I understand.** These are not half-hour readings. In December 2012 something wrote about one such row for every household at nearly the same moment. I do not know what. Removing them, as the plan already did, loses no electricity use.
+**What I understand.** These are not half-hour readings. On 18 December 2012 something wrote about one such row for nearly every household within the same hour. I do not know what. Removing them, as the plan already did, loses no electricity use.
 
 ## 3. Are the values plausible?
 
@@ -98,8 +98,8 @@ The dated entries are under "Deviations" in `docs/analysis_plan.md`: the timesta
 
 ## What I did not check
 
-- The data set's own documentation for the timestamp convention.
-- Why 5,548 null rows appear within hours of each other on 18 December 2012, and why whole days go missing together in June 2012 and January 2014.
+- The data set's own documentation for the timestamp convention. (Read later, for milestone 3: the data page and the trial report give no time zone.)
+- Why 5,521 null rows appear within one hour on 18 December 2012, and why whole days go missing together in June 2012 and January 2014.
 - Whether the household with the 13 readings above 10 kWh has a fault, a business or a large heating load.
 - Gaps that cross a month boundary, and whether missing days depend on the household's own use.
 - Household details outside the readings file, such as home size, since I have not loaded them.

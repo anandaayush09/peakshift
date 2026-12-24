@@ -1,0 +1,29 @@
+{
+  "households": {
+    "Std": 3918,
+    "ToU": 1004
+  },
+  "households_mostly_zero_in_sample": 23,
+  "called": "difference-in-differences estimate",
+  "headline": {
+    "outcome": "kwh_per_half_hour",
+    "run": "headline",
+    "labels": "none",
+    "estimate": -0.005209227565252656,
+    "low": -0.008164809933960617,
+    "high": -0.0022536451965446944,
+    "households_std": 3918,
+    "households_tou": 1004,
+    "rows": 2950359,
+    "tou_mean_2013": 0.1934537548628668,
+    "estimate_percent": -2.6221430392234577,
+    "low_percent": -4.109879875036518,
+    "high_percent": -1.134406203410397
+  },
+  "same_season_disagrees": false,
+  "plain_change_check": {
+    "std_change": 0.004289701191562551,
+    "tou_change": 0.0004122903848090661,
+    "difference": -0.003877410806753485
+  }
+}

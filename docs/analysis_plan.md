@@ -95,4 +95,16 @@ Written on 2026-12-22, before the test below was run. What I had already seen: t
   - **The event study shows how many households contribute in each month**, since the 2012 sample grows from 63 Std and 13 ToU households on 30 November 2011 to 4,403 and 1,116 on 31 October 2012.
   - **No missing readings are filled in.** The models use the readings that exist.
   - **Weighting.** The ratio of ToU to Std mean use differs by at most 0.003 between weighting by readings and weighting by households, so the choice does not change the headline. Both are reported in milestone 3.
+- **2026-12-24, rules fixed before milestone 3 compares 2012 with 2013.** No 2012 against 2013 comparison between the groups had been looked at when this was written.
+  - **What the sources say about time.** The data set page and the trial report (UK Power Networks, close-down report) give no time zone and do not say whether a stamp marks the start or the end of a half-hour. The alignment above stays a choice made from the data. The report does say that price changes were announced at 08:00 the day before.
+  - **A day** is the London date of the reading's time minus 30 minutes, reading the stamps as UTC. 2012 and 2013 mean these days. The same days are used for every label version; only the High, Low or Normal label moves.
+  - **Sample.** At least 4,320 readings in 2012 and in 2013, as above.
+  - **Headline.** Outcome: a household's mean kWh per half-hour on a day, weighted by its number of readings. Model: household effects, date effects and one term for ToU in 2013. This gives the same estimate and clustered error as one row per half-hour, because the term only changes by household and date.
+  - **Percent.** The estimate divided by the ToU mean in 2013 minus the estimate, which is what ToU use would have been.
+  - **Daily kWh and the High and Low shares** use days with exactly 48 readings, and leave out the two days the clocks change. A share is not defined on a day with no use.
+  - **High and Low in 2012.** Each 2012 half-hour gets the label of the same clock time 364 days later, which is the same weekday. 1 and 2 January 2012 have no such day in 2013 and drop out of the shares.
+  - **Event study.** ToU times month, with December 2012 as the reference month. The joint test covers January to November 2012 and is run on 2012 alone.
+  - **Same-season check.** The headline model with household by calendar month effects, keeping household months that exist in both years. It disagrees with the headline if the sign differs or if the headline estimate is outside its 95 percent interval. If they disagree I report the headline as uncertain.
+  - **Within 2013.** For each household, mean kWh in High half-hours minus mean kWh in Normal half-hours at the same clock time in the same month, weighted by the number of High readings; the same for Low. Then ToU households against Std households. Low and High moves can also shift use into nearby Normal half-hours, so this is not a net saving.
+  - **Reruns beside the headline:** same-season; without households whose readings are more than half zero; only households with at least 8,640 readings in 2012; without the 2013 half of the 90-day rule; every household weighted equally. The High and Low results are also shown with the labels as written and moved one half-hour either way.
 

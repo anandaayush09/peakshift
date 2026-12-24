@@ -10,7 +10,7 @@ The households chose to join the price group, so comparisons with the others sho
 |---|---|---|
 | 1 | Does a simple comparison of the two groups run from raw data to a chart? | The raw zip runs through to a table of 2013 means and a Power BI page that draws it. See below. |
 | 2 | Can the data be trusted? | Mostly. The readings and the price labels are half an hour apart in a way that changes with the clock change, 5,560 rows are not readings, no value is impossible, and households joined through 2012. See below and [docs/data_audit.md](docs/data_audit.md). |
-| 3 | Did usage change? | Not started |
+| 3 | Did usage change? | Yes, mostly in timing. Price-group households moved use from High half-hours to Low ones and used about 2.6 percent less in total, a smaller and less certain finding. See below and [docs/usage_change.md](docs/usage_change.md). |
 | 4 | What happened to bills? | Not started |
 | 5 | What can a simple rule say about who responds? | Not started |
 | 6 | Do models do better than that rule? | Not started |
@@ -41,7 +41,7 @@ In 2013 there were 4,411 Std and 1,117 ToU households with readings. After remov
 
 I checked the data before modelling it. The full write-up, with the reason for each step, is in [docs/data_audit.md](docs/data_audit.md).
 
-- **The clock.** The readings and the High, Low and Normal labels are not on exactly the same clock. Moving the labels by half an hour gives the deepest drop in ToU use in High half-hours, in one direction in winter and the other in summer, and the best shift changes where the clocks change. By the rule I wrote before running the test, the result is "unresolved". I do not know the cause. A reading that fits is that the readings are in UTC, the labels are in London time, and the readings are stamped at the end of the half-hour. I have not read the data set's documentation for this. From now on I join with that alignment and repeat the main result with the labels as written. The change is recorded in the plan.
+- **The clock.** The readings and the High, Low and Normal labels are not on exactly the same clock. Moving the labels by half an hour gives the deepest drop in ToU use in High half-hours, in one direction in winter and the other in summer, and the best shift changes where the clocks change. By the rule I wrote before running the test, the result is "unresolved". I do not know the cause. A reading that fits is that the readings are in UTC, the labels are in London time, and the readings are stamped at the end of the half-hour. I later read the data page and the trial report; neither gives a time zone. From now on I join with that alignment and repeat the main result with the labels as written. The change is recorded in the plan.
 - **Null rows.** The 5,560 rows with no kWh are also the only rows off the half-hour grid. 5,548 of them are in December 2012. They are not readings.
 - **Values.** No value is negative. The largest is 10.76 kWh in half an hour, under the 11.5 kWh that a 100 A supply allows. 2,002,920 readings (1.19 percent) are zero.
 - **Gaps.** Most households are almost complete (median 0.08 percent missing). Missing readings come as whole days, in bursts such as June 2012 and January 2014.
@@ -50,9 +50,21 @@ I checked the data before modelling it. The full write-up, with the reason for e
 
 ![Households with a reading, by date](docs/figures/m2_households_by_date.svg)
 
+## Milestone 3: did usage change?
+
+I compared each household with itself, 2012 against 2013, and asked whether the price group (3,918 flat-price and 1,004 price-group households) moved differently. The full page, with the reason for each step, is in [docs/usage_change.md](docs/usage_change.md).
+
+- **Before the prices.** Month by month in 2012 the joint test does not reject that the two groups moved together (p = 0.18). The test is not sharp.
+- **Total use.** Price-group households used 0.0052 kWh less per half-hour than they otherwise would have (95 percent interval 0.0023 to 0.0082), about 2.6 percent. Five reruns agree in sign and size. The gap between the groups moves by itself by more than this within 2012, so I read it as small and likely, not settled.
+- **Timing.** Their share of use fell by 0.31 points in High half-hours and rose by 0.40 points in Low ones. Inside 2013 alone they used 0.0146 kWh less than usual for that clock time in High half-hours and 0.0127 more in Low ones. The direction is the same under all four ways of lining up the price labels.
+
+This rests on the two groups moving alike without the prices, and households chose their group.
+
+![The gap between the groups, month by month](docs/figures/m3_monthly_gap.svg)
+
 ## What I measured while running it
 
-The sizes, times and memory below are from the files in [results](results), written by the code. The operating system and Docker are what I used.
+The sizes, times and memory below are from the files in [results](results), written by the code, except the time of the household by day table. The operating system and Docker are what I used.
 
 | Item | Value |
 |---|---|
@@ -65,6 +77,7 @@ The sizes, times and memory below are from the files in [results](results), writ
 | Ingest run time | 2 hours 13 minutes in total: unzip 288 s, count 1,139 s, write 2,691 s, checks 3,865 s |
 | Ingest peak memory | 3,283,517,440 bytes, 83.7 percent of the VM |
 | Comparison run time | profile 1,617 s, independent check 252 s |
+| Household by day table (milestone 3) | about 3 hours 28 minutes, from the start and end of its log |
 | Comparison peak memory | 3,524,448,256 bytes, 89.9 percent of the VM |
 
 The Parquet file has exactly as many rows as the CSV, but both counts come from the same Spark reader, so a line that reader skips is in neither. My own pandas count of the whole file, made outside this repository, was also 167,932,474 rows. As a second check, I rebuilt February 2013 with pandas and compared it with the Spark result: the reading counts are equal and the largest relative difference in a sum is 1.1e-16.
@@ -78,7 +91,7 @@ You need Docker. The data is not in this repository, so download two files from 
 
 I ran everything with 3,921,321,984 bytes of memory for the Docker VM, and the peaks used 83.7 and 89.9 percent of it (see below). I have not tried a smaller setting, so it may fail.
 
-Build the image and run the 62 tests:
+Build the image and run the 90 tests:
 
 ```sh
 docker compose build
@@ -111,16 +124,25 @@ docker compose run --rm app python -m smartmeters.audit_report
 
 The audit steps read the Parquet files one month at a time. I did not record how long they took.
 
+Then milestone 3. The first command builds the household by day table and is the slow one. The other three read that table; `pretrend` looks at 2012 only and was run before `answer`.
+
+```sh
+docker compose run --rm app python -m smartmeters.panel
+docker compose run --rm app python -m smartmeters.usage_change pretrend
+docker compose run --rm app python -m smartmeters.usage_change answer
+docker compose run --rm app python -m smartmeters.usage_change charts
+```
+
 `ingest` unzips the CSV and writes Parquet partitioned by year and month. `compare` writes the table above to `results/`. `export` writes the small tables that the Power BI report reads. Set `BI_DIR` to choose the folder for them, with a path that has no user name in it because Power BI saves the path inside its files. In PowerShell, run `$env:BI_DIR = "C:/bi/smart-meters"` first. In a Unix shell, put `BI_DIR=C:/bi/smart-meters` in front of the command. The report is the Power BI project `bi/smart_meters.pbip`. It needs Power BI Desktop on Windows and reads the files from `C:\bi\smart-meters`. Its design is in [docs/dashboard.md](docs/dashboard.md).
 
 ## Limits I know about
 
-- **Volunteers against non-volunteers.** See above. Nothing so far is an effect of the prices.
-- **The clock is not settled.** The label test came out unresolved (see Milestone 2). The join I use from now on is a choice that fits the data, made on the same year that holds the outcome, so it can only make the response to High and Low look somewhat larger. Milestone 3 repeats the main result with the labels as written and moved either way.
+- **Volunteers against non-volunteers.** Households chose the price group. Milestone 3 compares change over time, which removes fixed differences between households but does not prove cause.
+- **The clock is not settled.** The label test came out unresolved (see Milestone 2). The join I use from now on is a choice that fits the data, made on the same year that holds the outcome, so it can only make the response to High and Low look somewhat larger. Milestone 3 shows the High and Low results with the labels as written and moved either way; the total does not use the labels.
 - **The mean is weighted by readings.** It is total kWh over total readings. I also computed the version that counts each household equally. The ToU to Std ratio differs by at most 0.003 between the two, so the choice does not change the picture.
 - **The ingest runs close to the memory limit.** In the second full run from the zip, the log held 14 lines of `java.lang.OutOfMemoryError: Java heap space` from Spark tasks. Spark ran those tasks again and the run finished with exactly the same counts and the same comparison table, at a peak of 83.4 percent of the Docker memory. I did not keep the log of the first run, so I do not know whether it had them too. A smaller Docker VM may fail.
 - **The second check covers one month.** February 2013 was rebuilt with pandas. The other eleven months rely on the same code. The check holds a whole month in memory, and the comparison run already used 89.9 percent of the Docker memory.
-- **Not yet verified.** I ran the Power BI formulas once, in Power BI Desktop: the matrix on page 1 read "match" against the Python table in all six group and band rows. After pressing Refresh in Desktop the matrix still read "match" in all six rows, but that reloaded the same files, not a new export. I have not run them on another machine. The CI workflow in `.github/workflows` has run once on GitHub, on the commit that tidied the Power BI report, and finished with success. I read its status, not its log. The 62 tests pass on my machine.
+- **Not yet verified.** I ran the Power BI formulas once, in Power BI Desktop: the matrix on page 1 read "match" against the Python table in all six group and band rows. After pressing Refresh in Desktop the matrix still read "match" in all six rows, but that reloaded the same files, not a new export. I have not run them on another machine. The CI workflow in `.github/workflows` has run on GitHub on my earlier pushes and finished with success. I read its status, not its log. The 90 tests pass on my machine.
 
 ## Data
 

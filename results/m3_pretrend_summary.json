@@ -1,0 +1,18 @@
+{
+  "outcome": "kWh per half-hour",
+  "reference_month": 12,
+  "joint_test": {
+    "statistic": 14.981515353187707,
+    "df": 11,
+    "p_value": 0.1833447307459222
+  },
+  "rejects_at_5_percent": false,
+  "household_days": 1193118,
+  "tou_mean_2012": 0.19328030475611316,
+  "largest_monthly_gap": 0.007613658669485589,
+  "largest_monthly_gap_percent_of_tou_mean": 3.9391797726585387,
+  "households": {
+    "Std": 3918,
+    "ToU": 1004
+  }
+}
