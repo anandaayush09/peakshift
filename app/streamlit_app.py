@@ -30,6 +30,13 @@ def than_flat(saving: float) -> str:
     return f"{pounds(abs(saving))} {'more' if round(saving) < 0 else 'less'}"
 
 
+def paying_less(share: float) -> str:
+    """How many homes would pay less. Never rounds "almost every home" up to all of them."""
+    if 0.95 <= share < 1:
+        return "Nearly all"
+    return f"About {round(share * 10)} in 10"
+
+
 @st.cache_data
 def read(path: str) -> pd.DataFrame:
     return bill.load(Path(path))
@@ -119,7 +126,7 @@ st.subheader(f"The middle home like yours would pay {than_flat(result['saving'])
 st.write(
     "Homes use electricity at different times, so yours could differ. 9 in 10 homes like this would pay "
     f"between {than_flat(result['saving_low'])} and {than_flat(result['saving_high'])} a year than at the "
-    f"flat price. About {round(result['share_paying_less'] * 10)} in 10 would pay less."
+    f"flat price. {paying_less(result['share_paying_less'])} would pay less."
 )
 st.altair_chart(chart(table, kwh, evening, None if move == "trial" else int(move)), width="stretch")
 if move == "trial":

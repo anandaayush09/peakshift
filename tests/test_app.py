@@ -33,6 +33,17 @@ def test_a_quote_by_hand(tmp_path):
     assert bill.other_labels(table, 3000, "all", "0") == pytest.approx((3.0, 9.0))
 
 
+def test_almost_every_home_is_not_said_to_be_all_of_them(monkeypatch, tmp_path):
+    data = made_up(tmp_path / "figures.csv")
+    table = pd.read_csv(data, dtype={"move": str})
+    table["share_paying_less"] = 0.974
+    table.to_csv(data, index=False)
+
+    at = screen(monkeypatch, data)
+
+    assert any("Nearly all would pay less." in m.value for m in at.markdown)
+
+
 def screen(monkeypatch, data: Path) -> AppTest:
     monkeypatch.setenv("WHATIF_DATA", str(data))
     return AppTest.from_file(APP, default_timeout=60).run()
@@ -48,7 +59,7 @@ def test_the_screen_follows_the_inputs_and_starts_again(monkeypatch, tmp_path):
 
     at.slider(key="move").set_value(100).run()
     assert at.metric[1].value == "\u00a3822"
-    assert "\u00a318 a year less" in at.subheader[0].value
+    assert "\u00a318 less a year" in at.subheader[0].value
 
     at.checkbox(key="trial").check().run()
     assert at.slider(key="move").disabled

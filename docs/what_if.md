@@ -49,6 +49,6 @@ For 3,100 kWh a year, about the middle of these households:
 
 ## Deployment and limits
 
-The app runs locally with the command above. It is not hosted. It can be put on Streamlit Community Cloud from this repository with `app/streamlit_app.py` as the entry file: its own `app/requirements.txt` installs only Streamlit and pandas. Streamlit's documentation (read December 2026) says free apps sleep after 12 hours without visitors and have limited memory.
+The app runs locally with the command above. It is not hosted. To put it on Streamlit Community Cloud, the entry file would be `app/streamlit_app.py`. By Streamlit's documentation the `app/requirements.txt` beside it is used, which installs only Streamlit and pandas; I have not tried this. The documentation (read December 2026) also says free apps sleep after 12 hours without visitors and have limited memory.
 
 The app stores nothing a reader types, and usage statistics are switched off in `.streamlit/config.toml`.
