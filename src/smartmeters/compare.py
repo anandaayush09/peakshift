@@ -32,6 +32,13 @@ def bands_table(spark: SparkSession, bands: pd.DataFrame) -> DataFrame:
     return spark.createDataFrame(text).withColumn("ts", F.to_timestamp("ts"))
 
 
+def clean_readings(readings: DataFrame) -> DataFrame:
+    """Remove rows with a null kWh, then rows that repeat household, timestamp, group and kWh."""
+    return readings.where(F.col("kwh").isNotNull()).dropDuplicates(
+        ["household_id", "ts", "tariff_group", "kwh"]
+    )
+
+
 def build_profile(
     spark: SparkSession, parquet_dir: Path, bands: pd.DataFrame, year: int
 ) -> tuple[pd.DataFrame, dict]:
@@ -56,8 +63,7 @@ def build_profile(
         rows_read += counts["rows"]
         null_kwh += counts["nulls"] or 0
         profiles.append(
-            part.where(F.col("kwh").isNotNull())
-            .dropDuplicates(["household_id", "ts", "tariff_group", "kwh"])
+            clean_readings(part)
             .join(band_table, "ts", "left")
             .groupBy(
                 "tariff_group",

@@ -138,11 +138,15 @@ def test_combine_weights_months_by_their_readings():
             "household_id": ["A"] * 2,
             "tariff_group": ["ToU"] * 2,
             "weighted": [1.0, 9.0],
+            "usual_weighted": [0.5, 3.5],
             "weight": [1, 3],
         }
     )
 
-    assert combine_contrast(monthly)["difference_kwh"].iloc[0] == pytest.approx(2.5)
+    total = combine_contrast(monthly).iloc[0]
+
+    assert total["difference_kwh"] == pytest.approx(2.5)
+    assert total["usual_kwh"] == pytest.approx(1.0)
 
 
 def test_summary_reconciles_with_milestone_1_or_raises(built):
