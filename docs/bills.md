@@ -38,7 +38,7 @@ python -m smartmeters.bills charts
 
 **What I did.** For 2012 I priced every day as if the 2013 schedule had applied (each half-hour takes the label of the same clock time 364 days later), and ran the month-by-month check of milestone 3 on the saving per day. I committed the result before splitting any 2013 saving.
 
-**What I found.** The joint test rejects for all four label alignments (p between 0.0006 and 0.004, `results/m4_before_summary.json`). The gap between the groups moves by up to about 2p a day around December (`results/m4_before_monthly.csv`). The saving itself swings widely from month to month, for the Std group from -14p to +20p a day, because the months have very different shares of High-price hours.
+**What I found.** The joint test rejects for all four label alignments (p between 0.0006 and 0.0033, `results/m4_before_summary.json`). The gap between the groups moves by up to about 2p a day around December (`results/m4_before_monthly.csv`). The saving itself swings widely from month to month, for the Std group from -14p to +20p a day, because the months have very different shares of High-price hours.
 
 **What I understand.** By the rule I had written, the split below is an association. A likely reason for the failed check is that the two groups use electricity at different times of day, so each month's mix of prices treats them differently, but I have not tested that. The gaps are about as large as the figure I am trying to measure.
 

@@ -1,3 +1,4 @@
+import json
 from xml.etree import ElementTree
 
 import numpy as np
@@ -8,6 +9,8 @@ from smartmeters.bills import (
     before,
     costs,
     describe,
+    run_answer,
+    run_before,
     run_charts,
     split,
     spread,
@@ -122,3 +125,24 @@ def test_charts_are_well_formed(tmp_path):
 
     ElementTree.parse(tmp_path / "m4_split.svg")
     ElementTree.parse(tmp_path / "m4_saving_spread.svg")
+
+
+def test_both_steps_run_from_the_day_table_and_keep_part_years_out(tmp_path):
+    days = household_days(moved=1.0)
+    # H001 (ToU) has nine months of 2013: enough for the split, not for a yearly bill.
+    days = days[~((days["household_id"] == "H001") & (days["day"] > "2013-09-30"))]
+    (tmp_path / "days").mkdir()
+    days.assign(day=days["day"].dt.date).to_parquet(tmp_path / "days" / "part.parquet", index=False)
+    pd.DataFrame({"outcome": ["daily_kwh"], "estimate": [-0.2], "low": [-0.3], "high": [-0.1]}).to_csv(
+        tmp_path / "m3_usage_change.csv", index=False
+    )
+
+    run_before(tmp_path, tmp_path)
+    summary = run_answer(tmp_path, tmp_path)
+
+    assert summary["split_households"] == {"Std": 18, "ToU": 12}
+    yearly = {row["group"]: row["households"] for row in summary["yearly"]}
+    assert yearly == {"Std": 18, "ToU": 11}
+    rows = pd.read_csv(tmp_path / "m4_split.csv")
+    assert rows[rows["called"].notna()]["part"].unique().tolist() == ["from_moving_use", "from_the_tariff"]
+    assert json.loads((tmp_path / "m4_before_summary.json").read_text())["households"]["ToU"] == 12

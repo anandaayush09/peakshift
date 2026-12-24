@@ -99,7 +99,9 @@ def split(days: pd.DataFrame, using_less: dict, checks: dict) -> list[dict]:
             ),
             "std_households_total": (float(saving[std_2013].mean()), None, None),
         }
+        # The 2012 check is about the split only. The totals are plain means, and using less is milestone 3.
         called = "association" if checks[version]["rejects_at_5_percent"] else "estimate"
+        split_parts = ("from_moving_use", "from_the_tariff")
         for name, (pence, low, high) in parts.items():
             rows.append(
                 {
@@ -111,7 +113,7 @@ def split(days: pd.DataFrame, using_less: dict, checks: dict) -> list[dict]:
                     "pounds_per_year": pence * 365 / 100,
                     "low_pounds": None if low is None else low * 365 / 100,
                     "high_pounds": None if high is None else high * 365 / 100,
-                    "called": called,
+                    "called": called if name in split_parts else None,
                     "households_std": model["households_std"],
                     "households_tou": model["households_tou"],
                 }
