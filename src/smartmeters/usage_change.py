@@ -60,32 +60,44 @@ def group_sizes(counts: pd.DataFrame, households: pd.Index) -> dict:
     return {group: int(sizes.get(group, 0)) for group in GROUPS}
 
 
-def pretrend(days: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+def pretrend(
+    days: pd.DataFrame,
+    y: pd.Series | None = None,
+    weight: pd.Series | None = None,
+    outcome: str = "kWh per half-hour",
+    mean_name: str = "mean_kwh",
+) -> tuple[pd.DataFrame, dict]:
     """ToU against Std month by month in 2012, relative to December, with the joint test.
 
-    `days` holds 2012 household days of the households in the sample.
+    `days` holds 2012 household days of the households in the sample. The outcome is mean kWh per
+    half-hour weighted by readings, unless `y` and `weight` give another.
     """
+    if y is None:
+        y, weight = days["kwh"] / days["readings"], days["readings"]
     month = days["day"].dt.month
     treated = days["tariff_group"] == "ToU"
     terms = pd.DataFrame({f"month_{m:02d}": (treated & (month == m)).astype(float) for m in range(1, 12)})
-    result = fit(days["kwh"] / days["readings"], terms, days["household_id"], days["day"], days["readings"])
+    result = fit(y, terms, days["household_id"], days["day"], weight)
     test = joint_test(result, list(terms.columns))
 
-    cells = days.groupby([month.rename("month"), "tariff_group"]).agg(
-        households=("household_id", "nunique"), kwh=("kwh", "sum"), readings=("readings", "sum")
+    cells = (
+        days[["tariff_group", "household_id"]]
+        .assign(month=month, total=y * weight, weight=weight)
+        .groupby(["month", "tariff_group"])
+        .agg(households=("household_id", "nunique"), total=("total", "sum"), weight=("weight", "sum"))
     )
-    cells["mean_kwh"] = cells["kwh"] / cells["readings"]
-    wide = cells[["households", "mean_kwh"]].unstack("tariff_group")
+    cells[mean_name] = cells["total"] / cells["weight"]
+    wide = cells[["households", mean_name]].unstack("tariff_group")
     wide.columns = [f"{name}_{group.lower()}" for name, group in wide.columns]
 
     estimates = result.table()
     estimates.index = pd.Index(range(1, 12), name="month")
     table = estimates[["estimate", "low", "high"]].reindex(range(1, 13), fill_value=0.0).join(wide)
 
-    tou_mean = days.loc[treated, "kwh"].sum() / days.loc[treated, "readings"].sum()
+    tou_mean = np.average(y[treated], weights=weight[treated])
     largest = float(estimates["estimate"].abs().max())
     summary = {
-        "outcome": "kWh per half-hour",
+        "outcome": outcome,
         "reference_month": 12,
         "joint_test": test,
         "rejects_at_5_percent": bool(test["p_value"] < 0.05),

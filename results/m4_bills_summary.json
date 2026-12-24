@@ -1,0 +1,55 @@
+{
+  "split_households": {
+    "Std": 3918,
+    "ToU": 1004
+  },
+  "split_pounds_per_year": {
+    "total": 13.39639261873726,
+    "from_moving_use": 8.825188187511946,
+    "from_the_tariff": 4.571204431225312,
+    "from_using_less": 12.771751068370913,
+    "std_households_total": 7.6790502601051
+  },
+  "yearly": [
+    {
+      "labels": "aligned",
+      "sample": "at_least_95_percent_of_2013",
+      "group": "Std",
+      "households": 4034,
+      "mean_flat": 532.9117488756775,
+      "median_flat": 437.85544387076425,
+      "mean_changing": 524.8310636528612,
+      "median_changing": 434.62177904819157,
+      "mean_saving": 8.080685222816326,
+      "median_saving": 5.398867638431207,
+      "share_paying_less": 0.7441745166088249,
+      "saving_p5": -13.230872490939255,
+      "saving_p25": -0.13549838682838364,
+      "saving_p50": 5.398867638431207,
+      "saving_p75": 12.81966365574871,
+      "saving_p95": 35.75184237788505
+    },
+    {
+      "labels": "aligned",
+      "sample": "at_least_95_percent_of_2013",
+      "group": "ToU",
+      "households": 1032,
+      "mean_flat": 489.0505030523895,
+      "median_flat": 410.9091853263929,
+      "mean_changing": 474.6130669482272,
+      "median_changing": 399.08440967524155,
+      "mean_saving": 14.43743610416227,
+      "median_saving": 10.549521104326839,
+      "share_paying_less": 0.8624031007751938,
+      "saving_p5": -6.337848859095392,
+      "saving_p25": 3.674039848765979,
+      "saving_p50": 10.549521104326839,
+      "saving_p75": 20.996939290061903,
+      "saving_p95": 49.87513289400689
+    }
+  ],
+  "average_pence_per_kwh_as_written": {
+    "Std": 14.018321371551755,
+    "ToU": 13.83990556390453
+  }
+}
