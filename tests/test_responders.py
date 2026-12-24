@@ -65,10 +65,14 @@ def contrast_rows(effects: dict, groups: dict, noise: float = 0.0) -> pd.DataFra
 def test_cuts_by_hand():
     contrast = contrast_rows({"S1": 0.01, "S2": 0.03, "T1": -0.02}, {"S1": "Std", "S2": "Std", "T1": "ToU"})
 
+    contrast.loc[contrast["household_id"] == "S2", "usual_weighted"] = 0.0
+
     out = responders.cuts(contrast, "aligned")
 
+    assert np.isnan(out.loc["S2", "percent_cut"])  # no usual use: no share, and no infinity
+
     assert out.loc["T1", "cut"] == pytest.approx(0.04)  # flat mean 0.02 less -0.02
-    assert out.loc["T1", "percent_cut"] == pytest.approx(0.2)  # 0.1 less -0.1
+    assert out.loc["T1", "percent_cut"] == pytest.approx(0.15)  # S1 alone: 0.05 less -0.1
     assert out.loc["S1", "cut"] == pytest.approx(0.01)
 
 

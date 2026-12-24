@@ -78,7 +78,7 @@ I measured how much each price-group household cut its use when the price was Hi
 
 - **Households differ.** 23 percent cut more than 95 percent of flat-price households appear to, and a household's cut in odd months agrees with its cut in even months (rank correlation 0.40, against 0.01 in the flat group).
 - **Simple rules find a little.** Picking the fifth with the highest evening share finds 27 percent of the total cut, and the biggest fifth finds 32 percent, against 20 percent at random. Ranking households by their own response in other months finds 60 percent.
-- **Size is not responsiveness.** Bigger households cut more kWh, not a bigger share of their use.
+- **Size is not the same as response.** Bigger households cut more kWh, and I see no sign that they cut a bigger share of their use.
 - **A quarter is held back.** 251 price-group households are not used yet, to test milestone 6.
 
 ![How much of the total cut a ranking finds](docs/figures/m5_picked.svg)

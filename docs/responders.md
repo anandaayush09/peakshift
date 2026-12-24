@@ -63,7 +63,7 @@ A rerun of the evening rule with 17:00 to 23:00 is weaker (rank correlation 0.09
 **What I understand.**
 
 - Both rules pass, and both are weak. Knowing either one barely changes the guess for one household.
-- Size works only in kWh. Bigger households cut more kWh because they use more; they do not cut a bigger share of their use.
+- Size works only in kWh. Bigger households cut more kWh, and I see no sign that they cut a bigger share of their use.
 - Evening share is a small sign of responsiveness that shows in kWh and in share of use. It is the less stable of the two, and part of it also appears in the flat group.
 
 ## 4. How much is left to find?
