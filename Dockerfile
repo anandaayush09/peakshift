@@ -16,11 +16,13 @@ WORKDIR /work
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
-    UV_HTTP_TIMEOUT=300
+    UV_HTTP_TIMEOUT=300 \
+    UV_LINK_MODE=copy
 
 COPY --chown=app:app pyproject.toml uv.lock README.md ./
 COPY --chown=app:app src ./src
-RUN uv sync --frozen
+# The cache keeps downloaded packages between builds, so a new dependency does not fetch Spark again.
+RUN --mount=type=cache,target=/var/cache/uv,uid=1000,gid=1000 UV_CACHE_DIR=/var/cache/uv uv sync --frozen
 COPY --chown=app:app tests ./tests
 
 CMD ["pytest", "-p", "no:cacheprovider"]
