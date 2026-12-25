@@ -7,5 +7,6 @@
 !tests/**
 !app/**
 !.streamlit/config.toml
-!results/m7_whatif.csv
+!results/**
+!docs/**
 **/__pycache__

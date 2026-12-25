@@ -1,6 +1,6 @@
 [project]
 name = "smartmeters"
-version = "0.7.0"
+version = "0.8.0"
 description = "Did dynamic electricity prices change how London households used power?"
 readme = "README.md"
 license = "MIT"
@@ -16,6 +16,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "mypy>=1",
     "pytest",
     "ruff",
 ]
@@ -29,6 +30,11 @@ line-length = 110
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+files = ["src", "app"]
+# pandas, scikit-learn and PySpark are used without their optional type packages.
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
