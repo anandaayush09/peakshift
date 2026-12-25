@@ -1,6 +1,6 @@
-"""The headline numbers in the README, built again from the files in results/.
+"""The numbers in the README and the documents under docs/, built again from the files in results/.
 
-A number that is retyped, or a result that is rerun without the README, fails here. Each entry is a piece
+A number that is retyped, or a result that is rerun without its document, fails here. Each entry is a piece
 of a sentence with its figures filled in from the result files.
 """
 
@@ -41,22 +41,45 @@ def test_the_data_and_the_first_comparison():
     check(
         [
             *table,
+            f"from {audit['households']:,} households",
+            f"of which {audit['households_by_group']['ToU']:,} had the changing price",
+            f"{audit['null_kwh_rows']:,} rows are not readings",
+            f"{audit['zero_rows']:,} readings ({100 * audit['zero_rows'] / audit['rows']:.2f} percent)",
+            f"The largest is {audit['kwh_max_by_group']['Std']:.2f} kWh",
+        ],
+        "docs/report.md",
+    )
+    check(
+        [
             f"{ingest['csv_rows']:,} rows",
             f"{ingest['parquet_bytes']:,} bytes",
             f"{100 * ingest['parquet_bytes'] / ingest['csv_bytes']:.1f} percent of the CSV size",
             f"{ingest['key_duplicates']:,}, all exact copies",
             f"peaks used {100 * ingest['container_peak_bytes'] / ingest['vm_total_bytes']:.1f} and",
-            f"{audit['null_kwh_rows']:,} rows are not readings",
-            f"{audit['zero_rows']:,} readings ({100 * audit['zero_rows'] / audit['rows']:.2f} percent)",
-            f"The largest is {audit['kwh_max_by_group']['Std']:.2f} kWh",
-        ]
+        ],
+        "docs/running.md",
     )
 
 
 def test_the_short_answer_at_the_top():
-    gap = float(pick("m3_within_2013.csv", band="High", labels="aligned")["gap_kwh"])
+    high, low = (
+        float(pick("m3_within_2013.csv", band=b, labels="aligned")["gap_kwh"]) for b in ("High", "Low")
+    )
     saved = data("m4_bills_summary.json")["split_pounds_per_year"]["total"]
-    check([f"used about {-gap:.3f} kWh less per half-hour", f"paid about {saved:.0f} pounds a year less"])
+    fell = -data("m3_usage_change_summary.json")["headline"]["estimate_percent"]
+    check([f"used about {-high:.3f} kWh less per half-hour", f"paid about {saved:.0f} pounds a year less"])
+    check(
+        [
+            f"used about {-high:.3f} kWh less per half-hour than usual for that time of day, "
+            f"and about {low:.3f} more when it was Low",
+            f"by about {fell:.1f} percent",
+            f"about {saved:.0f} pounds a year against the flat price",
+            f"about {-high:.3f} kWh less per half-hour when High, about {low:.3f} more when Low",
+            f"| By about {fell:.1f} percent |",
+            f"| About {saved:.0f} pounds a year lower |",
+        ],
+        "docs/report.md",
+    )
 
 
 def test_usage_and_bills():
@@ -67,7 +90,7 @@ def test_usage_and_bills():
     inside = {
         b: float(pick("m3_within_2013.csv", band=b, labels="aligned")["gap_kwh"]) for b in ("High", "Low")
     }
-    # The README quotes the households of milestone 3; docs/bills.md has the wider sample beside them.
+    # The report quotes the households of milestone 3; docs/bills.md has the wider sample beside them.
     bills = {
         r["group"]: {k: float(r[k]) for k in ("mean_saving", "median_saving", "share_paying_less")}
         for r in rows("m4_yearly_bills.csv")
@@ -91,7 +114,8 @@ def test_usage_and_bills():
             f"would have saved {bills['Std']['mean_saving']:.0f} pounds without changing anything",
             f"{split['total']:.1f} pounds splits into about {split['from_moving_use']:.1f}",
             f"and {split['from_the_tariff']:.1f} from the tariff itself",
-        ]
+        ],
+        "docs/report.md",
     )
 
 
@@ -118,7 +142,8 @@ def test_who_responded_and_the_models():
             f"size {sealed['size_rule']['rank']:.2f} and the "
             f"line {sealed['two_rule_line']['rank']:.2f}",
             f"falls by {float(pick('m6_inputs.csv', input='size')['rank_lost']):.3f}",
-        ]
+        ],
+        "docs/report.md",
     )
 
 
@@ -136,7 +161,8 @@ def test_the_what_if_figures():
             f"{-pounds(middle, 'rate_p5'):.0f} pounds more and {pounds(middle, 'rate_p95'):.0f} less",
             f"only {100 * float(more['share_paying_less']):.0f} percent would have paid less",
             f"raises that to {100 * float(moved['share_paying_less']):.0f} percent",
-        ]
+        ],
+        "docs/report.md",
     )
 
 
