@@ -202,13 +202,13 @@ def report_tables(results_dir: Path) -> dict[str, pd.DataFrame]:
     findings = pd.DataFrame(
         [
             (
-                "Use when the price was high, against usual",
+                "Use when the price was high, against flat-price homes",
                 f"{within.loc['High', 'gap_kwh']:+.4f} kWh per half-hour",
                 f"{within.loc['High', 'low']:+.4f} to {within.loc['High', 'high']:+.4f}",
                 "Clear: same direction however the price times are lined up",
             ),
             (
-                "Use when the price was cheap, against usual",
+                "Use when the price was cheap, against flat-price homes",
                 f"{within.loc['Low', 'gap_kwh']:+.4f} kWh per half-hour",
                 f"{within.loc['Low', 'low']:+.4f} to {within.loc['Low', 'high']:+.4f}",
                 "Clear: same direction however the price times are lined up",

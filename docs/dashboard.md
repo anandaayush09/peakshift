@@ -168,7 +168,7 @@ The other tables use the same steps. The types of the first five:
 
 The `report_` tables type text columns as text, the sort columns and household counts as whole numbers and everything else as decimal numbers.
 
-To refresh after a new run, write the tables and press Refresh in Power BI:
+To refresh after a new run, write the tables and press Refresh on the Home ribbon. It reloads every table. The "Refresh now" button in the yellow bar fills only tables that have no data, so a table with an old copy stays old, and the check on page 5 does not show it when only the time of day has changed:
 
 ```powershell
 $env:BI_DIR = "C:/bi/smart-meters"; docker compose run --rm app python -m smartmeters.export
