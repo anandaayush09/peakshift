@@ -10,6 +10,7 @@ flowchart TD
     tariffs --> panel
     parquet --> compare --> profile[(group by half-hour)]
     profile --> export --> powerbi[Power BI report]
+    figures[(figures in results/)] --> export
     profile --> clock
     parquet --> audit
     parquet --> panel --> days[(household by day)]
@@ -33,7 +34,7 @@ flowchart TD
 |---|---|---|
 | `ingest` | the zip | Parquet by year and month (scratch), `m1_ingest_summary.json` |
 | `compare` | Parquet, tariffs | group by half-hour (scratch), `m1_naive_*` |
-| `export` | group by half-hour | tables for the Power BI report |
+| `export` | group by half-hour, the usage, bill and responder files in `results/` | tables for the Power BI report |
 | `clock` | group by half-hour, tariffs | `m2_clock_*` |
 | `audit`, `audit daily` | Parquet | `m2_audit_*`, one row per household (scratch) |
 | `weighting` | Parquet, tariffs | `m2_weighting_check.csv`, `m2_exclusion_counts.json` |
