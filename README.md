@@ -22,6 +22,8 @@ The whole study in one place is [docs/report.md](docs/report.md). The five repor
 | 8 | Is it tested, checked and runnable by someone else? | A demo on made-up households, and checks on every push | The demo finds what was planted in it | v0.8.0 |
 | 9 | Can a non-technical reader see the answer? | [Five Power BI pages](docs/dashboard.md) | Page 1 gives the answer and the caution together | v0.9.0 |
 
+Version 1.0.0 is the finished project: the same work with the final report and the limits written up.
+
 ## Conclusion
 
 For households that chose it, a price that changes by the half-hour moved some use from expensive to cheap times and lowered bills a little. It says nothing sure about households that would be moved onto such a price without asking, and picking in advance who will respond did not work well. A trial that assigns the price at random, or makes it the default, would be needed for that.
