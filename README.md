@@ -29,7 +29,7 @@ docker compose build
 docker compose run --rm app python -m smartmeters.demo
 ```
 
-The households have a known response to the prices planted in them, and the command ends by comparing what the steps found with it. It took 28 to 32 minutes on my laptop, which had under 1 GB of memory free; I have not timed it on a freer machine. With `--no-response` nothing is planted and the steps must find nothing. None of its figures is about London. The models of milestone 6 and the Power BI report are not part of it.
+The households have a known response to the prices planted in them, and the command ends by comparing what the steps found with it. It took 28 to 34 minutes on my laptop, which had under 1 GB of memory free; I have not timed it on a freer machine. With `--no-response` nothing is planted and the steps must find nothing. None of its figures is about London. The models of milestone 6 and the Power BI report are not part of it.
 
 How the pieces fit is in [docs/architecture.md](docs/architecture.md), the data in [docs/data_card.md](docs/data_card.md), and hosting in [docs/hosting.md](docs/hosting.md).
 
@@ -153,7 +153,7 @@ You need Docker. The data is not in this repository, so download two files from 
 
 I ran everything with 3,921,321,984 bytes of memory for the Docker VM, and the peaks used 83.7 and 89.9 percent of it (see below). I have not tried a smaller setting, so it may fail.
 
-Build the image and run the 141 tests:
+Build the image and run the 142 tests:
 
 ```sh
 docker compose build
@@ -235,7 +235,7 @@ docker compose run --rm app python -m smartmeters.whatif
 - **The mean is weighted by readings.** It is total kWh over total readings. I also computed the version that counts each household equally. The ToU to Std ratio differs by at most 0.003 between the two, so the choice does not change the picture.
 - **The ingest runs close to the memory limit.** In the second full run from the zip, the log held 14 lines of `java.lang.OutOfMemoryError: Java heap space` from Spark tasks. Spark ran those tasks again and the run finished with exactly the same counts and the same comparison table, at a peak of 83.4 percent of the Docker memory. I did not keep the log of the first run, so I do not know whether it had them too. A smaller Docker VM may fail.
 - **The second check covers one month.** February 2013 was rebuilt with pandas. The other eleven months rely on the same code. The check holds a whole month in memory, and the comparison run already used 89.9 percent of the Docker memory.
-- **Not yet verified.** I ran the Power BI formulas once, in Power BI Desktop: the matrix on page 1 read "match" against the Python table in all six group and band rows. After pressing Refresh in Desktop the matrix still read "match" in all six rows, but that reloaded the same files, not a new export. I have not run them on another machine. The CI workflow in `.github/workflows` has run on GitHub on my pushes up to milestone 2 and finished with success. I read its status, not its log. The checks added since (types, licences, known security holes, the demo and the code scan) have not run there yet. The 141 tests pass on my machine.
+- **Not yet verified.** I ran the Power BI formulas once, in Power BI Desktop: the matrix on page 1 read "match" against the Python table in all six group and band rows. After pressing Refresh in Desktop the matrix still read "match" in all six rows, but that reloaded the same files, not a new export. I have not run them on another machine. The CI workflow in `.github/workflows` has run on GitHub on my pushes up to milestone 2 and finished with success. I read its status, not its log. The checks added since (types, licences, known security holes, the demo and the code scan) have not run there yet. The 142 tests pass on my machine.
 
 ## Data
 
