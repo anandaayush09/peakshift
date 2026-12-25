@@ -1,0 +1,147 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "9c014d518df144a39193",
+  "position": {
+    "x": 30,
+    "y": 390,
+    "width": 760,
+    "height": 310,
+    "z": 3,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_group_halfhour"
+                    }
+                  },
+                  "Property": "tariff_group"
+                }
+              },
+              "queryRef": "fact_group_halfhour.tariff_group",
+              "nativeQueryRef": "tariff_group",
+              "active": true,
+              "displayName": "Group"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_price_band"
+                    }
+                  },
+                  "Property": "band"
+                }
+              },
+              "queryRef": "dim_price_band.band",
+              "nativeQueryRef": "band",
+              "active": true,
+              "displayName": "Price band"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_group_halfhour"
+                    }
+                  },
+                  "Property": "Reading count"
+                }
+              },
+              "queryRef": "fact_group_halfhour.Reading count",
+              "nativeQueryRef": "Reading count",
+              "displayName": "Readings"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_group_halfhour"
+                    }
+                  },
+                  "Property": "Mean kWh per half-hour"
+                }
+              },
+              "queryRef": "fact_group_halfhour.Mean kWh per half-hour",
+              "nativeQueryRef": "Mean kWh per half-hour",
+              "displayName": "Mean kWh"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_group_halfhour"
+                    }
+                  },
+                  "Property": "Python mean"
+                }
+              },
+              "queryRef": "fact_group_halfhour.Python mean",
+              "nativeQueryRef": "Python mean"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_group_halfhour"
+                    }
+                  },
+                  "Property": "Matches Python"
+                }
+              },
+              "queryRef": "fact_group_halfhour.Matches Python",
+              "nativeQueryRef": "Matches Python",
+              "displayName": "Check"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Power BI averages beside the Python averages for each group and price band.'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

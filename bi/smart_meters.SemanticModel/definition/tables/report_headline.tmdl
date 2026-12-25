@@ -1,0 +1,89 @@
+table report_headline
+	lineageTag: 89940d18-49d9-413b-9ba9-cb53be06bbf4
+
+	measure 'Share of use at expensive times' = MAX ( report_headline[high_share_change] )
+		formatString: +0.0%;-0.0%
+		lineageTag: 97b7b029-ff43-4395-894c-5efa33aebd05
+
+	measure 'Share of use at cheap times' = MAX ( report_headline[low_share_change] )
+		formatString: +0.0%;-0.0%
+		lineageTag: 2a15273f-60ae-41a0-b493-458bfcd54b68
+
+	measure 'Saved in a year' = MAX ( report_headline[saving_pounds] )
+		formatString: 0" pounds"
+		lineageTag: 679ea5e1-2619-4357-99c5-5a7daa40cdf1
+
+	measure 'Price homes paying less' = MAX ( report_headline[paying_less_price] )
+		formatString: 0%
+		lineageTag: f214966f-405b-4eb8-93a0-56fa6a21e82b
+
+	measure 'Flat homes paying less' = MAX ( report_headline[paying_less_flat] )
+		formatString: 0%
+		lineageTag: 560a59a1-92ae-4496-a2ba-6fc37b3d74ce
+
+	measure 'Price homes compared' = MAX ( report_headline[households_price] )
+		formatString: #,0
+		lineageTag: db223ad0-358d-4e4a-ae82-bad7b191858f
+
+	measure 'Flat homes compared' = MAX ( report_headline[households_flat] )
+		formatString: #,0
+		lineageTag: d3c10a2a-f5be-4013-9fc8-141f8f021ecf
+
+	column high_share_change
+		dataType: double
+		lineageTag: 704ea7d4-1440-4401-9326-835fa555c2ab
+		summarizeBy: none
+		sourceColumn: high_share_change
+
+	column low_share_change
+		dataType: double
+		lineageTag: 3dfb9f26-b4f8-4454-9b3e-faa2756a883d
+		summarizeBy: none
+		sourceColumn: low_share_change
+
+	column saving_pounds
+		dataType: double
+		lineageTag: f7345955-debd-457e-829b-2dc1a214dd0e
+		summarizeBy: none
+		sourceColumn: saving_pounds
+
+	column paying_less_price
+		dataType: double
+		lineageTag: 8ba7afec-65ca-4532-907d-b3825fb7300e
+		summarizeBy: none
+		sourceColumn: paying_less_price
+
+	column paying_less_flat
+		dataType: double
+		lineageTag: b8544a49-20ec-4a9e-b441-ce6276895714
+		summarizeBy: none
+		sourceColumn: paying_less_flat
+
+	column households_price
+		dataType: int64
+		formatString: 0
+		lineageTag: 8fd2cd10-d93b-4131-9b0a-9e49ce85d840
+		summarizeBy: none
+		sourceColumn: households_price
+
+	column households_flat
+		dataType: int64
+		formatString: 0
+		lineageTag: 23df851e-5c73-4ba3-91ac-2614ac93bf8b
+		summarizeBy: none
+		sourceColumn: households_flat
+
+	partition report_headline = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\report_headline.csv" ), [Delimiter = ",", Encoding = 65001] ),
+				    Headers = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes (
+				        Headers,
+				        { {"high_share_change", type number}, {"low_share_change", type number}, {"saving_pounds", type number}, {"paying_less_price", type number}, {"paying_less_flat", type number}, {"households_price", Int64.Type}, {"households_flat", Int64.Type} },
+				        "en-US"
+				    )
+				in
+				    Typed
+

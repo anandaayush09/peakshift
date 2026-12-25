@@ -1,0 +1,49 @@
+table report_findings
+	lineageTag: 2e600fdb-43ed-4ecb-80c8-8fe76d27b447
+
+	column sort
+		dataType: int64
+		formatString: 0
+		lineageTag: 9620a208-1e25-46b7-bde7-e0d883a703f6
+		summarizeBy: none
+		sourceColumn: sort
+
+	column finding
+		dataType: string
+		lineageTag: 2fc0e2f2-81aa-4515-b5b9-086abcacffe7
+		summarizeBy: none
+		sourceColumn: finding
+		sortByColumn: sort
+
+	column estimate
+		dataType: string
+		lineageTag: c0744af2-effa-42fd-96a5-c67b3a9e1671
+		summarizeBy: none
+		sourceColumn: estimate
+
+	column range_95
+		dataType: string
+		lineageTag: 4ae7eade-e059-4c90-8774-05a6e45930da
+		summarizeBy: none
+		sourceColumn: range_95
+
+	column how_sure
+		dataType: string
+		lineageTag: ca2b12d6-9a78-4f2a-a16c-320728116b41
+		summarizeBy: none
+		sourceColumn: how_sure
+
+	partition report_findings = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\report_findings.csv" ), [Delimiter = ",", Encoding = 65001] ),
+				    Headers = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes (
+				        Headers,
+				        { {"sort", Int64.Type}, {"finding", type text}, {"estimate", type text}, {"range_95", type text}, {"how_sure", type text} },
+				        "en-US"
+				    )
+				in
+				    Typed
+

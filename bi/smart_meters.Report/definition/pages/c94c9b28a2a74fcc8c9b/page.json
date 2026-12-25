@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "name": "c94c9b28a2a74fcc8c9b",
+  "displayName": "2 Through the day",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}

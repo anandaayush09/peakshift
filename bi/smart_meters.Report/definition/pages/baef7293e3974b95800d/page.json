@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "name": "baef7293e3974b95800d",
+  "displayName": "4 Who responded",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}

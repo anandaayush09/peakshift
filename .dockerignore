@@ -9,4 +9,7 @@
 !.streamlit/config.toml
 !results/**
 !docs/**
+!bi/**
+# Power BI keeps a copy of the data beside the project.
+**/.pbi
 **/__pycache__

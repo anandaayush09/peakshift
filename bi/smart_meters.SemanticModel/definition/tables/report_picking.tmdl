@@ -1,0 +1,41 @@
+table report_picking
+	lineageTag: 7b395098-b544-4115-a6e3-c54f37d890fd
+
+	measure 'Share of the total cut found' = SUM ( report_picking[share_found] )
+		formatString: 0%
+		lineageTag: 85e5d198-72ba-425f-9db9-7daf996c4bc5
+
+	column method
+		dataType: string
+		lineageTag: bc8a5ab1-f700-4945-b822-2efc5b9c7a4c
+		summarizeBy: none
+		sourceColumn: method
+		sortByColumn: method_sort
+
+	column method_sort
+		dataType: int64
+		formatString: 0
+		lineageTag: 62be493c-83e8-44ee-88e6-5f277847861b
+		summarizeBy: none
+		sourceColumn: method_sort
+
+	column share_found
+		dataType: double
+		lineageTag: a4398110-d2fd-42c2-b7d7-768d95d547ee
+		summarizeBy: none
+		sourceColumn: share_found
+
+	partition report_picking = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\report_picking.csv" ), [Delimiter = ",", Encoding = 65001] ),
+				    Headers = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes (
+				        Headers,
+				        { {"method", type text}, {"method_sort", Int64.Type}, {"share_found", type number} },
+				        "en-US"
+				    )
+				in
+				    Typed
+
