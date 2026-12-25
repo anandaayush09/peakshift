@@ -27,7 +27,7 @@ The project runs locally. It does not reach a "demo" level that needs a free hos
 | Area | State |
 |---|---|
 | Build, lint, types and tests in CI | Set up; the type check has not run on GitHub yet |
-| Known security holes in packages (pip-audit), update pull requests (Dependabot), code scan (CodeQL) | Set up; they run on GitHub |
+| Known security holes in packages (pip-audit), update pull requests (Dependabot), code scan (CodeQL) | Set up; none has run on GitHub yet |
 | One known hole left open: pillow 13.0.0, CVE-2026-137940, a crash in its image arithmetic (`ImageMath`). No fixed release on 2026-12-24. The code here does not call `ImageMath` | Not fixed; remove the exception in the CI file once a fix is out |
 | Licence check | Done |
 | Container runs as a normal user, with fixed image digests and a lock file | Done |
