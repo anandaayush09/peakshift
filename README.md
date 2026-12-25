@@ -37,7 +37,7 @@ docker compose build
 docker compose run --rm app python -m smartmeters.demo
 ```
 
-The households have a known response to the prices planted in them, and the command ends by comparing what the steps found with it. It took 28 to 34 minutes on my laptop, which had under 1 GB of memory free; I have not timed it on a freer machine. With `--no-response` nothing is planted and the steps must find nothing. None of its figures is about London. The models of milestone 6 and the Power BI report are not part of it.
+The households have a known response to the prices planted in them, and the command ends by comparing what the steps found with it. It took 26 to 34 minutes on my laptop, which is short of memory; I have not timed it on a freer machine. With `--no-response` nothing is planted and the steps must find nothing. None of its figures is about London. The models of milestone 6 and the Power BI report are not part of it.
 
 The what-if app:
 
