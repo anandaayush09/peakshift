@@ -63,7 +63,8 @@ def evening_groups(profile: pd.DataFrame, households: pd.Index) -> pd.Series:
 def trial_shifts(usage: pd.DataFrame, version: str) -> tuple[float, float]:
     """Change in the High and Low shares of use that milestone 3 measured, as fractions."""
     rows = usage[(usage["run"] == "headline") & (usage["labels"] == version)].set_index("outcome")
-    return tuple(float(rows.loc[f"{band}_share_points", "estimate"]) / 100 for band in ("high", "low"))
+    high, low = (float(rows.loc[f"{band}_share_points", "estimate"]) / 100 for band in ("high", "low"))
+    return high, low
 
 
 def check_milestone_4(homes: pd.DataFrame, published: pd.DataFrame, version: str) -> None:

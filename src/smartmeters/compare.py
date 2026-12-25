@@ -59,7 +59,7 @@ def build_profile(
         part = readings.where(F.col("month") == month)
         counts = part.agg(
             F.count(F.lit(1)).alias("rows"), F.sum(F.col("kwh").isNull().cast("long")).alias("nulls")
-        ).first()
+        ).collect()[0]
         rows_read += counts["rows"]
         null_kwh += counts["nulls"] or 0
         profiles.append(

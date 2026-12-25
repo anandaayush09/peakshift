@@ -84,10 +84,10 @@ def season_table(
             s, c = per_day_sums(ratio, shifted_labels(ratio, bands, shift), label, days)
             sums.append(s)
             counts.append(c)
-        sums, counts = np.array(sums).T, np.array(counts).T  # days x shifts
-        rows_sums[label], rows_counts[label] = sums, counts
-        means = sums.sum(axis=0) / counts.sum(axis=0)
-        boot = (weights @ sums) / (weights @ counts)  # resamples x shifts
+        day_sums, day_counts = np.array(sums).T, np.array(counts).T  # days x shifts
+        rows_sums[label], rows_counts[label] = day_sums, day_counts
+        means = day_sums.sum(axis=0) / day_counts.sum(axis=0)
+        boot = (weights @ day_sums) / (weights @ day_counts)  # resamples x shifts
         gap = boot - boot[:, [SHIFTS.index(0)]]
         rows[label] = (
             means,
@@ -119,7 +119,7 @@ def season_table(
 
 def decide(tables: dict[str, pd.DataFrame]) -> dict:
     """Apply the rule fixed in docs/analysis_plan.md to the two season tables."""
-    out = {"seasons": {}}
+    out: dict = {"seasons": {}}
     for season, table in tables.items():
         zero = table[table["shift_half_hours"] == 0].iloc[0]
         others = table[table["shift_half_hours"] != 0]
@@ -178,7 +178,7 @@ def contrast_by_shift(ratio: pd.Series, bands: pd.DataFrame, mask: np.ndarray) -
 def best_shift(contrast: dict[int, float]) -> int | None:
     """The shift with the largest contrast, or None when there is nothing to compare."""
     valid = {shift: value for shift, value in contrast.items() if not np.isnan(value)}
-    return max(valid, key=valid.get) if valid else None
+    return max(valid, key=valid.__getitem__) if valid else None
 
 
 def monthly_view(ratio: pd.Series, bands: pd.DataFrame) -> pd.DataFrame:
@@ -188,7 +188,7 @@ def monthly_view(ratio: pd.Series, bands: pd.DataFrame) -> pd.DataFrame:
     to see whether the best shift moves at the clock changes.
     """
     days = pd.Series(ratio.index.date)
-    rows = []
+    rows: list[dict] = []
     for month in range(1, 13):
         contrast = contrast_by_shift(ratio, bands, (ratio.index.month == month))
         rows.append(
@@ -236,7 +236,7 @@ def morning_lag(profile: pd.DataFrame) -> dict:
         lag: float(((scaled(by_hour["summer"], [h + lag for h in MORNING]) - winter) ** 2).sum())
         for lag in LAGS
     }
-    best = min(errors, key=errors.get)
+    best = min(errors, key=errors.__getitem__)
     return {"best_lag_half_hours": best, "squared_error_by_lag": errors}
 
 

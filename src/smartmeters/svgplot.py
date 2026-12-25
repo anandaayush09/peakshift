@@ -5,6 +5,7 @@ Every function returns a string; the caller writes the file.
 """
 
 import math
+from collections.abc import Callable
 from html import escape
 
 COLOURS = ("#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00")
@@ -48,7 +49,7 @@ def round_ticks(low: float, high: float, target: int = 5) -> list[float]:
     return [round(i * step, 12) for i in range(first, math.floor(high / step + 1e-9) + 1)]
 
 
-def _y_axis(y_low: float, y_high: float) -> tuple[list[str], callable]:
+def _y_axis(y_low: float, y_high: float) -> tuple[list[str], Callable[[float], float]]:
     def to_y(value: float) -> float:
         return HEIGHT - BOTTOM - (value - y_low) / (y_high - y_low) * (HEIGHT - TOP - BOTTOM)
 

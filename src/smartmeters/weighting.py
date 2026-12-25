@@ -79,7 +79,7 @@ def exclusion_counts(sums_2012: pd.DataFrame, sums_2013: pd.DataFrame, minimum: 
         for year, sums in ((2012, sums_2012), (2013, sums_2013))
     }
     both = pd.concat(totals.values(), axis=1).fillna(0).reset_index()
-    out = {"minimum_readings": minimum}
+    out: dict = {"minimum_readings": minimum}
     for group, rows in both.groupby("tariff_group"):
         out[group] = {
             "households_in_data": int(len(rows)),

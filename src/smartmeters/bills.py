@@ -198,6 +198,7 @@ def run_answer(panel_dir: Path = PANEL_DIR, results_dir: Path = RESULTS_DIR) -> 
             if version == "aligned" and name == "at_least_95_percent_of_2013":
                 spreads = spread(kept)
 
+    assert spreads is not None, "no aligned labels in VERSIONS"
     pd.DataFrame(split_rows).to_csv(results_dir / "m4_split.csv", index=False, lineterminator="\n")
     pd.DataFrame(yearly).to_csv(results_dir / "m4_yearly_bills.csv", index=False, lineterminator="\n")
     spreads.to_csv(results_dir / "m4_saving_spread.csv", index=False, lineterminator="\n")

@@ -217,3 +217,11 @@ def test_the_sealed_households_are_unused_until_the_end_and_then_used_once(small
     published.to_csv(tmp_path / "m5_rules.csv", index=False)
     with pytest.raises(RuntimeError, match="do not match milestone 5"):
         models.run_compare(tmp_path, tmp_path, tmp_path)
+
+
+def test_a_score_that_is_the_same_for_every_home_counts_as_no_use():
+    y = np.array([1.0, 2.0, 3.0, 4.0])
+    both = np.column_stack([y, np.ones(4)])
+
+    assert models.average_rank(np.ones((4, 1)), y) == 0.0
+    assert models.average_rank(both, y) == pytest.approx(0.5)
