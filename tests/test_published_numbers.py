@@ -1,0 +1,140 @@
+"""The headline numbers in the README, built again from the files in results/.
+
+A number that is retyped, or a result that is rerun without the README, fails here. Each entry is a piece
+of a sentence with its figures filled in from the result files.
+"""
+
+import csv
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def rows(name: str) -> list[dict]:
+    with (ROOT / "results" / name).open(newline="", encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
+def data(name: str) -> dict:
+    return json.loads((ROOT / "results" / name).read_text(encoding="utf-8"))
+
+
+def pick(name: str, **where) -> dict:
+    (row,) = [r for r in rows(name) if all(r[key] == value for key, value in where.items())]
+    return row
+
+
+def check(claims: list[str], document: str = "README.md") -> None:
+    text = (ROOT / document).read_text(encoding="utf-8")
+    missing = [claim for claim in claims if claim not in text]
+    assert not missing, f"{document} does not say: {missing}"
+
+
+def test_the_data_and_the_first_comparison():
+    ingest, audit = data("m1_ingest_summary.json"), data("m2_audit_summary.json")
+    table = [
+        f"| {r['tariff_group']} | {r['band']} | {r['price_pence_per_kwh']} | {int(r['readings']):,} | "
+        f"{float(r['mean_kwh_per_half_hour']):.6f} |".replace("| 67.2 |", "| 67.20 |")
+        for r in rows("m1_naive_comparison.csv")
+    ]
+    check(
+        [
+            *table,
+            f"{ingest['csv_rows']:,} rows",
+            f"{ingest['parquet_bytes']:,} bytes",
+            f"{100 * ingest['parquet_bytes'] / ingest['csv_bytes']:.1f} percent of the CSV size",
+            f"{ingest['key_duplicates']:,}, all exact copies",
+            f"peaks used {100 * ingest['container_peak_bytes'] / ingest['vm_total_bytes']:.1f} and",
+            f"{audit['null_kwh_rows']:,} rows are not readings",
+            f"{audit['zero_rows']:,} readings ({100 * audit['zero_rows'] / audit['rows']:.2f} percent)",
+            f"The largest is {audit['kwh_max_by_group']['Std']:.2f} kWh",
+        ]
+    )
+
+
+def test_the_short_answer_at_the_top():
+    gap = float(pick("m3_within_2013.csv", band="High", labels="aligned")["gap_kwh"])
+    saved = data("m4_bills_summary.json")["split_pounds_per_year"]["total"]
+    check([f"used about {-gap:.3f} kWh less per half-hour", f"paid about {saved:.0f} pounds a year less"])
+
+
+def test_usage_and_bills():
+    usage = data("m3_usage_change_summary.json")
+    headline, houses = usage["headline"], usage["households"]
+    high_share = pick("m3_usage_change.csv", outcome="high_share_points", labels="aligned")
+    low_share = pick("m3_usage_change.csv", outcome="low_share_points", labels="aligned")
+    inside = {
+        b: float(pick("m3_within_2013.csv", band=b, labels="aligned")["gap_kwh"]) for b in ("High", "Low")
+    }
+    # The README quotes the households of milestone 3; docs/bills.md has the wider sample beside them.
+    bills = {
+        r["group"]: {k: float(r[k]) for k in ("mean_saving", "median_saving", "share_paying_less")}
+        for r in rows("m4_yearly_bills.csv")
+        if r["labels"] == "aligned" and r["sample"] == "milestone_3_households"
+    }
+    split = data("m4_bills_summary.json")["split_pounds_per_year"]
+    check(
+        [
+            f"({houses['Std']:,} flat-price and {houses['ToU']:,} price-group households)",
+            f"(p = {data('m3_pretrend_summary.json')['joint_test']['p_value']:.2f})",
+            f"used {-headline['estimate']:.4f} kWh less per half-hour than they otherwise would have "
+            f"(95 percent interval {-headline['high']:.4f} to {-headline['low']:.4f}), "
+            f"about {-headline['estimate_percent']:.1f} percent",
+            f"fell by {-float(high_share['estimate']):.2f} points in High half-hours and rose by "
+            f"{float(low_share['estimate']):.2f} points",
+            f"used {-inside['High']:.4f} kWh less than usual for that clock time in High half-hours and "
+            f"{inside['Low']:.4f} more",
+            f"saved {bills['ToU']['mean_saving']:.0f} pounds a year on average "
+            f"(median {bills['ToU']['median_saving']:.0f})",
+            f"and {100 * bills['ToU']['share_paying_less']:.0f} percent of them paid less",
+            f"would have saved {bills['Std']['mean_saving']:.0f} pounds without changing anything",
+            f"{split['total']:.1f} pounds splits into about {split['from_moving_use']:.1f}",
+            f"and {split['from_the_tariff']:.1f} from the tariff itself",
+        ]
+    )
+
+
+def test_who_responded_and_the_models():
+    spread = data("m5_spread.json")["by_labels"]["aligned"]
+    picked = pick("m5_picked.csv", households_picked="0.2")
+    scores = {r["name"]: r for r in rows("m6_compare.csv") if r["labels"] == "aligned"}
+    sealed = {r["name"]: r for r in data("m6_sealed.json")["scores"]}
+    forest = scores["forest"]
+    check(
+        [
+            f"{100 * spread['beyond_flat_95th']['share']:.0f} percent cut more than 95 percent",
+            f"(rank correlation {spread['ToU']['odd_even_rank_correlation']['value']:.2f}, against "
+            f"{spread['Std']['odd_even_rank_correlation']['value']:.2f}",
+            f"finds {100 * float(picked['evening_share']):.0f} percent of the total cut, "
+            "and the biggest fifth "
+            f"finds {100 * float(picked['size']):.0f} percent",
+            f"finds {100 * float(picked['own_other_months']):.0f} percent",
+            f"a rank correlation of {float(forest['rank']):.2f} with the cut, against "
+            f"{float(scores['size_rule']['rank']):.2f} for size and "
+            f"{float(scores['two_rule_line']['rank']):.2f} for a straight line",
+            f"leads of {float(forest['lead_size_rule']):.3f} and {float(forest['lead_two_rule_line']):.3f}",
+            f"the forest reached {sealed['forest']['rank']:.2f}, "
+            f"size {sealed['size_rule']['rank']:.2f} and the "
+            f"line {sealed['two_rule_line']['rank']:.2f}",
+            f"falls by {float(pick('m6_inputs.csv', input='size')['rank_lost']):.3f}",
+        ]
+    )
+
+
+def test_the_what_if_figures():
+    def at(evening: str, move: str) -> dict:
+        return pick("m7_whatif.csv", labels="aligned", evening=evening, move=move)
+
+    def pounds(row: dict, column: str) -> float:
+        return 3100 * float(row[column]) / 100
+
+    middle, more, moved = at("all", "0"), at("more", "0"), at("more", "10")
+    check(
+        [
+            f"would have saved {pounds(middle, 'rate_p50'):.0f} pounds; 9 in 10 homes fall between paying "
+            f"{-pounds(middle, 'rate_p5'):.0f} pounds more and {pounds(middle, 'rate_p95'):.0f} less",
+            f"only {100 * float(more['share_paying_less']):.0f} percent would have paid less",
+            f"raises that to {100 * float(moved['share_paying_less']):.0f} percent",
+        ]
+    )

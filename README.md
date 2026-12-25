@@ -1,5 +1,7 @@
 # Did changing electricity prices change what London households did?
 
+**Short answer.** When the price was High, households on the changing prices used about 0.015 kWh less per half-hour than usual for that time of day, moved some use to cheap times, and paid about 13 pounds a year less than on the flat price. They had volunteered, so this does not prove that the prices would do the same to anyone.
+
 In 2013, about 1,100 households in the Low Carbon London trial had electricity prices that changed by the half-hour. I want to find out whether that changed when and how much electricity they used, what it did to their bills, and which households responded most.
 
 The households chose to join the price group, so comparisons with the others show an effect only under assumptions that I state and test where I can. My written plan, made before I compared the groups, is in [docs/analysis_plan.md](docs/analysis_plan.md).
@@ -15,8 +17,21 @@ The households chose to join the price group, so comparisons with the others sho
 | 5 | What can a simple rule say about who responds? | A little. Households differ and the difference is steady, but evening use and size before the prices find only a small part of it. See below and [docs/responders.md](docs/responders.md). |
 | 6 | Do models do better than that rule? | Not clearly. The best model led the rules by less than the data can tell apart from zero, and on households held back until the end it did not beat size alone. See below and [docs/models.md](docs/models.md). |
 | 7 | Can a reader try a what-if on their own bill? | Yes, in a one-page app that runs locally. It puts the reader's yearly use through the 2013 prices. See below and [docs/what_if.md](docs/what_if.md). |
-| 8 | Is it tested, checked and runnable by someone else? | Not started |
+| 8 | Is it tested, checked and runnable by someone else? | Yes on my machine: one command runs the real steps on made-up households and finds what was planted in them. The new GitHub checks have not run yet. See below. |
 | 9 | Can a non-technical reader see the answer? | Not started |
+
+## Try it without the data
+
+You need Docker. This builds the image and runs the real steps, from a raw zip to the figures behind the app, on 60 households that the code makes up:
+
+```sh
+docker compose build
+docker compose run --rm app python -m smartmeters.demo
+```
+
+The households have a known response to the prices planted in them, and the command ends by comparing what the steps found with it. It took 28 to 32 minutes on my laptop, which had under 1 GB of memory free; I have not timed it on a freer machine. With `--no-response` nothing is planted and the steps must find nothing. None of its figures is about London. The models of milestone 6 and the Power BI report are not part of it.
+
+How the pieces fit is in [docs/architecture.md](docs/architecture.md), the data in [docs/data_card.md](docs/data_card.md), and hosting in [docs/hosting.md](docs/hosting.md).
 
 ## Milestone 1: what it shows so far
 
@@ -129,7 +144,7 @@ The sizes, times and memory below are from the files in [results](results), writ
 
 The Parquet file has exactly as many rows as the CSV, but both counts come from the same Spark reader, so a line that reader skips is in neither. My own pandas count of the whole file, made outside this repository, was also 167,932,474 rows. As a second check, I rebuilt February 2013 with pandas and compared it with the Spark result: the reading counts are equal and the largest relative difference in a sum is 1.1e-16.
 
-## How to run
+## Run it on the real data
 
 You need Docker. The data is not in this repository, so download two files from the dataset page (see Data) and put them here:
 
@@ -138,7 +153,7 @@ You need Docker. The data is not in this repository, so download two files from 
 
 I ran everything with 3,921,321,984 bytes of memory for the Docker VM, and the peaks used 83.7 and 89.9 percent of it (see below). I have not tried a smaller setting, so it may fail.
 
-Build the image and run the 124 tests:
+Build the image and run the 141 tests:
 
 ```sh
 docker compose build
@@ -220,7 +235,7 @@ docker compose run --rm app python -m smartmeters.whatif
 - **The mean is weighted by readings.** It is total kWh over total readings. I also computed the version that counts each household equally. The ToU to Std ratio differs by at most 0.003 between the two, so the choice does not change the picture.
 - **The ingest runs close to the memory limit.** In the second full run from the zip, the log held 14 lines of `java.lang.OutOfMemoryError: Java heap space` from Spark tasks. Spark ran those tasks again and the run finished with exactly the same counts and the same comparison table, at a peak of 83.4 percent of the Docker memory. I did not keep the log of the first run, so I do not know whether it had them too. A smaller Docker VM may fail.
 - **The second check covers one month.** February 2013 was rebuilt with pandas. The other eleven months rely on the same code. The check holds a whole month in memory, and the comparison run already used 89.9 percent of the Docker memory.
-- **Not yet verified.** I ran the Power BI formulas once, in Power BI Desktop: the matrix on page 1 read "match" against the Python table in all six group and band rows. After pressing Refresh in Desktop the matrix still read "match" in all six rows, but that reloaded the same files, not a new export. I have not run them on another machine. The CI workflow in `.github/workflows` has run on GitHub on my earlier pushes and finished with success. I read its status, not its log. The 124 tests pass on my machine.
+- **Not yet verified.** I ran the Power BI formulas once, in Power BI Desktop: the matrix on page 1 read "match" against the Python table in all six group and band rows. After pressing Refresh in Desktop the matrix still read "match" in all six rows, but that reloaded the same files, not a new export. I have not run them on another machine. The CI workflow in `.github/workflows` has run on GitHub on my pushes up to milestone 2 and finished with success. I read its status, not its log. The checks added since (types, licences, known security holes, the demo and the code scan) have not run there yet. The 141 tests pass on my machine.
 
 ## Data
 
