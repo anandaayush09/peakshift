@@ -29,8 +29,9 @@ RUN --mount=type=cache,target=/var/cache/uv,uid=1000,gid=1000 UV_CACHE_DIR=/var/
 COPY --chown=app:app tests ./tests
 COPY --chown=app:app app ./app
 COPY --chown=app:app .streamlit ./.streamlit
-# The result files and the documents, for the tests that check one against the other.
+# The result files, the documents and the report, for the tests that check one against the other.
 COPY --chown=app:app results ./results
 COPY --chown=app:app docs ./docs
+COPY --chown=app:app bi ./bi
 
 CMD ["pytest", "-p", "no:cacheprovider"]

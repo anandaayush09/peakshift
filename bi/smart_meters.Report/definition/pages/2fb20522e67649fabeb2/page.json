@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "name": "2fb20522e67649fabeb2",
+  "displayName": "5 Can I trust it",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "19a288b013514eea825c",
+      "target": "9c014d518df144a39193",
+      "type": "NoFilter"
+    }
+  ]
+}

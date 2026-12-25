@@ -35,7 +35,7 @@ def label_lookup(bands: pd.DataFrame) -> pd.DataFrame:
 
     1 and 2 January 2012 have no label: 364 days later is still 2012.
     """
-    copy = bands.assign(ts=bands["ts"] - pd.Timedelta(days=364))
+    copy = bands.assign(ts=bands["ts"] - pd.Timedelta(364, unit="D"))
     return pd.concat([copy[copy["ts"].dt.year == 2012], bands], ignore_index=True)
 
 

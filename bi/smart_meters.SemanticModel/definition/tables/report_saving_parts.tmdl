@@ -1,0 +1,41 @@
+table report_saving_parts
+	lineageTag: f38a4a76-9dbb-455f-b9f1-951d1cf00470
+
+	measure 'Pounds a year' = SUM ( report_saving_parts[pounds] )
+		formatString: 0.0
+		lineageTag: bf5e9b0d-cdea-4b64-b91c-4072b803908e
+
+	column part
+		dataType: string
+		lineageTag: cf3513f6-48f2-4a2f-953b-a2e1bab9493d
+		summarizeBy: none
+		sourceColumn: part
+		sortByColumn: part_sort
+
+	column part_sort
+		dataType: int64
+		formatString: 0
+		lineageTag: 730fd4da-2b93-4565-a962-b752916a60d0
+		summarizeBy: none
+		sourceColumn: part_sort
+
+	column pounds
+		dataType: double
+		lineageTag: 14b1066a-ef3c-45fb-b4c7-9fd07ad15176
+		summarizeBy: none
+		sourceColumn: pounds
+
+	partition report_saving_parts = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\report_saving_parts.csv" ), [Delimiter = ",", Encoding = 65001] ),
+				    Headers = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes (
+				        Headers,
+				        { {"part", type text}, {"part_sort", Int64.Type}, {"pounds", type number} },
+				        "en-US"
+				    )
+				in
+				    Typed
+

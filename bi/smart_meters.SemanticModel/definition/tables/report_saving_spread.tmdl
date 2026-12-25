@@ -1,0 +1,51 @@
+table report_saving_spread
+	lineageTag: 0d45181d-8838-41ac-a846-3041ac9f4c0a
+
+	measure 'Changing price homes' = SUM ( report_saving_spread[share_price] )
+		formatString: 0%
+		lineageTag: d2a2df6e-0ef0-4eff-93db-4d7c31eb4179
+
+	measure 'Flat price homes' = SUM ( report_saving_spread[share_flat] )
+		formatString: 0%
+		lineageTag: 2d590b24-2e1c-4c0a-ad2f-cd99385bc713
+
+	column saving_step
+		dataType: string
+		lineageTag: 62651ea8-1725-4a8a-b918-02c015acdfa8
+		summarizeBy: none
+		sourceColumn: saving_step
+		sortByColumn: step_sort
+
+	column step_sort
+		dataType: int64
+		formatString: 0
+		lineageTag: a7f5ab4f-6a59-4bac-b3ea-d0db1a459bd1
+		summarizeBy: none
+		sourceColumn: step_sort
+
+	column share_price
+		dataType: double
+		lineageTag: e33a6e66-ff0d-4bd5-8173-5ee8f6748966
+		summarizeBy: none
+		sourceColumn: share_price
+
+	column share_flat
+		dataType: double
+		lineageTag: 250fca2f-b7bc-410b-88f3-d05bd0cfd56c
+		summarizeBy: none
+		sourceColumn: share_flat
+
+	partition report_saving_spread = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\report_saving_spread.csv" ), [Delimiter = ",", Encoding = 65001] ),
+				    Headers = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes (
+				        Headers,
+				        { {"saving_step", type text}, {"step_sort", Int64.Type}, {"share_price", type number}, {"share_flat", type number} },
+				        "en-US"
+				    )
+				in
+				    Typed
+

@@ -9,7 +9,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["dim_half_hour","fact_group_halfhour","dim_date","dim_price_band","check_python_naive_comparison","DataFolder"]
+annotation PBI_QueryOrder = ["dim_half_hour","fact_group_halfhour","dim_date","dim_price_band","check_python_naive_comparison","DataFolder","report_headline","report_price_response","report_saving_spread","report_saving_parts","report_cut_by_size","report_picking","report_findings"]
 
 annotation PBI_ProTooling = ["TMDLView_Desktop","DevMode"]
 
@@ -18,6 +18,13 @@ ref table fact_group_halfhour
 ref table dim_date
 ref table dim_price_band
 ref table check_python_naive_comparison
+ref table report_headline
+ref table report_price_response
+ref table report_saving_spread
+ref table report_saving_parts
+ref table report_cut_by_size
+ref table report_picking
+ref table report_findings
 
 ref cultureInfo en-IN
 

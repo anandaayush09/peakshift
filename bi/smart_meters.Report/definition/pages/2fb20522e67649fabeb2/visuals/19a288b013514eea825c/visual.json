@@ -1,0 +1,147 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "19a288b013514eea825c",
+  "position": {
+    "x": 30,
+    "y": 62,
+    "width": 1220,
+    "height": 303,
+    "z": 1,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "report_findings"
+                    }
+                  },
+                  "Property": "finding"
+                }
+              },
+              "queryRef": "report_findings.finding",
+              "nativeQueryRef": "finding",
+              "active": true,
+              "displayName": "Finding"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "report_findings"
+                    }
+                  },
+                  "Property": "estimate"
+                }
+              },
+              "queryRef": "report_findings.estimate",
+              "nativeQueryRef": "estimate",
+              "active": true,
+              "displayName": "Estimate"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "report_findings"
+                    }
+                  },
+                  "Property": "range_95"
+                }
+              },
+              "queryRef": "report_findings.range_95",
+              "nativeQueryRef": "range_95",
+              "active": true,
+              "displayName": "Likely range (95 percent)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "report_findings"
+                    }
+                  },
+                  "Property": "how_sure"
+                }
+              },
+              "queryRef": "report_findings.how_sure",
+              "nativeQueryRef": "how_sure",
+              "active": true,
+              "displayName": "How sure"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "report_findings"
+                  }
+                },
+                "Property": "finding"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'A table of each finding, its likely range and how sure it is.'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "actionButtonSection": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

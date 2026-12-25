@@ -1,0 +1,47 @@
+table report_cut_by_size
+	lineageTag: 0ad4ec3f-ce13-4fb0-964a-6e93d5b42125
+
+	measure 'Cut in use' = SUM ( report_cut_by_size[cut_kwh] )
+		formatString: 0.0000
+		lineageTag: 3a7eff8b-d658-4dbf-9fc6-fdce5ab4c652
+
+	column size_group
+		dataType: string
+		lineageTag: c98692c0-759a-4f13-bf65-ab0c7b1d1285
+		summarizeBy: none
+		sourceColumn: size_group
+		sortByColumn: size_sort
+
+	column size_sort
+		dataType: int64
+		formatString: 0
+		lineageTag: 48862ead-ccbc-42b5-854b-660578fc41e3
+		summarizeBy: none
+		sourceColumn: size_sort
+
+	column homes
+		dataType: string
+		lineageTag: 59031dc1-3868-467f-978c-eb9d68cede7c
+		summarizeBy: none
+		sourceColumn: homes
+
+	column cut_kwh
+		dataType: double
+		lineageTag: 3aea7285-55c5-473c-a140-6bd8d0ee3f0e
+		summarizeBy: none
+		sourceColumn: cut_kwh
+
+	partition report_cut_by_size = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\report_cut_by_size.csv" ), [Delimiter = ",", Encoding = 65001] ),
+				    Headers = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes (
+				        Headers,
+				        { {"size_group", type text}, {"size_sort", Int64.Type}, {"homes", type text}, {"cut_kwh", type number} },
+				        "en-US"
+				    )
+				in
+				    Typed
+

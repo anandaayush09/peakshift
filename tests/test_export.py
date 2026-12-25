@@ -1,8 +1,12 @@
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
 from smartmeters.compare import naive_comparison
-from smartmeters.export import build_tables, check_against_reference, main
+from smartmeters.export import build_tables, check_against_reference, main, report_tables
+
+RESULTS = Path(__file__).resolve().parents[1] / "results"
 
 
 @pytest.fixture
@@ -47,6 +51,42 @@ def test_fact_totals_give_the_comparison_mean(profile):
     # (1.0 + 2.0) / (4 + 4): total kWh over total readings, not an average of the two daily means.
     assert cell["sum_kwh"].sum() / cell["readings"].sum() == 0.375
     assert expected.loc[("ToU", "Normal"), "mean_kwh_per_half_hour"] == 0.375
+
+
+def test_the_day_and_half_hour_are_london_time_at_the_start():
+    stamps = [("2013-01-05", 0), ("2013-07-01", 0), ("2013-10-27", 2), ("2013-10-27", 4)]
+    profile = pd.DataFrame(stamps, columns=["date", "half_hour"])
+    profile = profile.assign(tariff_group="ToU", band="Normal", readings=1, sum_kwh=[0.1, 0.2, 0.3, 0.4])
+
+    fact = build_tables(profile)["fact_group_halfhour"]
+
+    got = fact.set_index(["date_key", "half_hour"])["sum_kwh"].to_dict()
+    # Midnight UTC ends the half-hour from 23:30 in winter and from 00:30 the same day in summer.
+    # On 27 October 01:30 happens twice, so the two readings share a half-hour.
+    assert got == pytest.approx({(20130104, 47): 0.1, (20130701, 1): 0.2, (20131027, 3): 0.7})
+
+
+def test_the_report_tables_say_what_the_results_say():
+    tables = report_tables(RESULTS)
+
+    top = tables["report_headline"].iloc[0]
+    assert top["high_share_change"] == pytest.approx(-0.058, abs=0.001)
+    assert top["low_share_change"] == pytest.approx(0.044, abs=0.001)
+    assert top["saving_pounds"] == pytest.approx(13.4, abs=0.05)
+    assert len(tables["report_saving_spread"]) == 28
+    steps = tables["report_saving_spread"]["saving_step"]
+    assert (steps.iloc[0], steps.iloc[1], steps.iloc[-1]) == ("<-50", "-50", "80+")
+    assert tables["report_saving_spread"][["share_price", "share_flat"]].sum().tolist() == pytest.approx(
+        [1.0, 1.0]
+    )
+    assert tables["report_saving_parts"]["pounds"].sum() == pytest.approx(top["saving_pounds"])
+    assert tables["report_picking"]["share_found"].tolist() == pytest.approx(
+        [0.2, 0.272, 0.322, 0.331, 0.602], abs=0.001
+    )
+    # The report calls the High and Low findings clear under every way of lining up the price labels.
+    within = pd.read_csv(RESULTS / "m3_within_2013.csv")
+    assert (within.loc[within["band"] == "High", "high"] < 0).all()
+    assert (within.loc[within["band"] == "Low", "low"] > 0).all()
 
 
 def test_dimensions_read_as_a_calendar_and_a_clock(profile):
@@ -94,12 +134,12 @@ def write_inputs(profile, tmp_path):
     return profile_path, reference
 
 
-def test_main_writes_the_four_tables_and_a_copy_of_the_reference(profile, tmp_path):
+def test_main_writes_the_tables_and_a_copy_of_the_reference(profile, tmp_path):
     profile_path, reference = write_inputs(profile, tmp_path)
     reference_path = tmp_path / "reference.csv"
     reference.to_csv(reference_path, index=False)
 
-    main(profile_path, reference_path, tmp_path / "out")
+    main(profile_path, reference_path, tmp_path / "out", RESULTS)
 
     written = sorted(path.name for path in (tmp_path / "out").glob("*.csv"))
     assert written == [
@@ -108,6 +148,13 @@ def test_main_writes_the_four_tables_and_a_copy_of_the_reference(profile, tmp_pa
         "dim_half_hour.csv",
         "dim_price_band.csv",
         "fact_group_halfhour.csv",
+        "report_cut_by_size.csv",
+        "report_findings.csv",
+        "report_headline.csv",
+        "report_picking.csv",
+        "report_price_response.csv",
+        "report_saving_parts.csv",
+        "report_saving_spread.csv",
     ]
     assert (tmp_path / "out" / "check_python_naive_comparison.csv").read_text() == reference_path.read_text()
 

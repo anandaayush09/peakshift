@@ -17,7 +17,7 @@ import pandas as pd
 from smartmeters.tariffs import read_bands
 
 SHIFTS = list(range(-4, 5))
-HALF_HOUR = pd.Timedelta(minutes=30)
+HALF_HOUR = pd.Timedelta(30, unit="min")
 # UK clocks went forward on 31 March and back on 27 October 2013. Those two days are left out.
 SUMMER = (date(2013, 4, 1), date(2013, 10, 26))
 WINTER = ((date(2013, 1, 1), date(2013, 3, 30)), (date(2013, 10, 28), date(2013, 12, 31)))

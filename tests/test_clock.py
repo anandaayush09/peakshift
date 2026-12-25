@@ -17,7 +17,7 @@ from smartmeters.clock import (
 )
 
 START = pd.Timestamp("2013-01-01")
-HALF = pd.Timedelta(minutes=30)
+HALF = pd.Timedelta(30, unit="min")
 
 
 def make_bands():

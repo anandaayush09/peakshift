@@ -1,0 +1,47 @@
+table report_price_response
+	lineageTag: 458e9e33-6660-4aaf-bd49-aa03e5c02906
+
+	measure 'Change from usual use' = SUM ( report_price_response[difference_kwh] )
+		formatString: +0.0000;-0.0000
+		lineageTag: 5e05b426-1445-4417-ae32-285b96d994df
+
+	column price_time
+		dataType: string
+		lineageTag: 8933eae9-2ed5-481b-bbd4-3980e41102bd
+		summarizeBy: none
+		sourceColumn: price_time
+		sortByColumn: time_sort
+
+	column time_sort
+		dataType: int64
+		formatString: 0
+		lineageTag: 3a2ec239-1a4d-401e-939a-eceeafa6f36b
+		summarizeBy: none
+		sourceColumn: time_sort
+
+	column homes
+		dataType: string
+		lineageTag: 0e2205ce-e4b5-4487-a737-5cc8c964f5b8
+		summarizeBy: none
+		sourceColumn: homes
+
+	column difference_kwh
+		dataType: double
+		lineageTag: d48d1430-75f6-4c76-9d39-7f3d26b79d76
+		summarizeBy: none
+		sourceColumn: difference_kwh
+
+	partition report_price_response = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\report_price_response.csv" ), [Delimiter = ",", Encoding = 65001] ),
+				    Headers = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes (
+				        Headers,
+				        { {"price_time", type text}, {"time_sort", Int64.Type}, {"homes", type text}, {"difference_kwh", type number} },
+				        "en-US"
+				    )
+				in
+				    Typed
+

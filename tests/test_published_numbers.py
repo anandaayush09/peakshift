@@ -20,8 +20,8 @@ def data(name: str) -> dict:
     return json.loads((ROOT / "results" / name).read_text(encoding="utf-8"))
 
 
-def pick(name: str, **where) -> dict:
-    (row,) = [r for r in rows(name) if all(r[key] == value for key, value in where.items())]
+def pick(file: str, **where) -> dict:
+    (row,) = [r for r in rows(file) if all(r[key] == value for key, value in where.items())]
     return row
 
 
@@ -137,4 +137,76 @@ def test_the_what_if_figures():
             f"only {100 * float(more['share_paying_less']):.0f} percent would have paid less",
             f"raises that to {100 * float(moved['share_paying_less']):.0f} percent",
         ]
+    )
+
+
+def test_the_report_pages():
+    """The table in docs/dashboard.md of what each page shows, built again from the files."""
+    usage = data("m3_usage_change_summary.json")["households"]
+    split = data("m4_bills_summary.json")["split_pounds_per_year"]
+    shares = {}
+    for band in ("high", "low"):
+        row = pick("m3_usage_change.csv", outcome=f"{band}_share_points", labels="aligned")
+        change = float(row["estimate"])
+        shares[band] = f"{100 * change / (float(row['tou_mean_2013']) - change):+.1f}%"
+    within = {b: pick("m3_within_2013.csv", band=b, labels="aligned") for b in ("High", "Low")}
+    paid = {
+        g: float(
+            pick("m4_yearly_bills.csv", labels="aligned", sample="at_least_95_percent_of_2013", group=g)[
+                "share_paying_less"
+            ]
+        )
+        for g in ("ToU", "Std")
+    }
+    parts = {
+        part: pick("m4_split.csv", labels="aligned", part=part)
+        for part in ("from_moving_use", "from_the_tariff")
+    }
+    by_size = {
+        g: ", ".join(
+            f"{float(pick('m5_by_fifth.csv', rule='size', group=g, fifth=str(n))['mean_cut_kwh']):.4f}"
+            for n in range(1, 6)
+        )
+        for g in ("ToU", "Std")
+    }
+    top = pick("m5_picked.csv", households_picked="0.2")
+    forest = pick("m6_compare.csv", name="forest", labels="aligned")
+    found = [top["random"], top["evening_share"], top["size"], forest["top_fifth_share"]]
+    found.append(top["own_other_months"])
+    total = pick("m3_usage_change.csv", outcome="kwh_per_half_hour", run="headline")
+    size = pick("m5_rules.csv", labels="aligned", rule="size")
+    habits = parts["from_moving_use"]
+
+    def signed(row: dict, column: str) -> str:
+        return f"{float(row[column]):+.4f}"
+
+    check(
+        [
+            f"| Share of use at expensive times | {shares['high']} |",
+            f"| Share of use at cheap times | {shares['low']} |",
+            f"| Saved in a year | {split['total']:.0f} pounds |",
+            f"| {usage['ToU']:,} and {usage['Std']:,} |",
+            *[
+                f"| {signed(within[band], 'tou_difference_kwh')} and "
+                f"{signed(within[band], 'std_difference_kwh')} |"
+                for band in ("High", "Low")
+            ],
+            f"| {100 * paid['ToU']:.0f}% and {100 * paid['Std']:.0f}% |",
+            f"| {float(habits['pounds_per_year']):.1f} and "
+            f"{float(parts['from_the_tariff']['pounds_per_year']):.1f} |",
+            f"| {by_size['ToU']} |",
+            f"| {by_size['Std']} |",
+            "| " + ", ".join(f"{100 * float(v):.0f}%" for v in found) + " |",
+            *[
+                f"| {signed(within[band], 'gap_kwh')}, {signed(within[band], 'low')} to "
+                f"{signed(within[band], 'high')} |"
+                for band in ("High", "Low")
+            ],
+            f"| {float(total['estimate_percent']):.1f}, {float(total['low_percent']):.1f} to "
+            f"{float(total['high_percent']):.1f} |",
+            f"| {float(habits['pounds_per_year']):.1f}, {float(habits['low_pounds']):.1f} to "
+            f"{float(habits['high_pounds']):.1f} |",
+            f"| {float(size['rank']):.2f}, {float(size['rank_low']):.2f} to {float(size['rank_high']):.2f} |",
+        ],
+        "docs/dashboard.md",
     )
