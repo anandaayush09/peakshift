@@ -52,6 +52,9 @@ def household_month(part: DataFrame) -> pd.DataFrame:
         F.sum((F.col("kwh") == 0).cast("long")).alias("zero"),
         F.min("ts").alias("first_ts"),
         F.max("ts").alias("last_ts"),
+        F.count_distinct(F.when(on_grid(), F.col("ts"))).alias("grid_ts"),
+        F.min(F.when(on_grid(), F.col("ts"))).alias("first_grid_ts"),
+        F.max(F.when(on_grid(), F.col("ts"))).alias("last_grid_ts"),
         F.min("tariff_group").alias("group_min"),
         F.max("tariff_group").alias("group_max"),
     )
@@ -73,7 +76,7 @@ def group_month(part: DataFrame) -> pd.DataFrame:
         quantiles.alias("q"),
         *(F.sum((F.col("kwh") > t).cast("long")).alias(f"over_{t:g}".replace(".", "_")) for t in THRESHOLDS),
     ]
-    table = part.groupBy("tariff_group").agg(*aggregates).toPandas()
+    table: pd.DataFrame = part.groupBy("tariff_group").agg(*aggregates).toPandas()
     for position, name in enumerate(QUANTILES):
         table[name] = table["q"].map(lambda values, i=position: values[i])
     return table.drop(columns="q")
@@ -89,7 +92,9 @@ def audit_months(spark: SparkSession, parquet_dir: Path) -> tuple[pd.DataFrame, 
     """Run the three month tables over every (year, month) of the Parquet folder."""
     readings = spark.read.parquet(str(parquet_dir))
     months = sorted((r["year"], r["month"]) for r in readings.select("year", "month").distinct().collect())
-    households, groups, slots = [], [], []
+    households: list[pd.DataFrame] = []
+    groups: list[pd.DataFrame] = []
+    slots: list[pd.DataFrame] = []
     for year, month in months:
         part = readings.where((F.col("year") == year) & (F.col("month") == month))
         for tables, build in ((households, household_month), (groups, group_month), (slots, slot_month)):
@@ -141,7 +146,7 @@ def long_gaps(spark: SparkSession, parquet_dir: Path, minutes: int = 24 * 60) ->
             F.sum((F.date_format("previous", "HH:mm") == "00:00").cast("long")).alias("starts_at_midnight"),
             F.sum((F.col("gap_minutes") % 1440 == 30).cast("long")).alias("whole_days"),
             F.max("gap_minutes").alias("longest_minutes"),
-        ).first()
+        ).collect()[0]
         frames.append({"year": year, "month": month, **{k: row[k] or 0 for k in row.asDict()}})
     return pd.DataFrame(frames)
 
@@ -208,6 +213,9 @@ def household_table(households: pd.DataFrame) -> pd.DataFrame:
     by_household = households.groupby("household_id").agg(
         first_ts=("first_ts", "min"),
         last_ts=("last_ts", "max"),
+        grid_ts=("grid_ts", "sum"),
+        first_grid_ts=("first_grid_ts", "min"),
+        last_grid_ts=("last_grid_ts", "max"),
         rows=("rows", "sum"),
         distinct_ts=("distinct_ts", "sum"),
         null_kwh=("null_kwh", "sum"),
@@ -225,9 +233,11 @@ def household_table(households: pd.DataFrame) -> pd.DataFrame:
     by_household["groups_seen"] = seen.groupby("household_id")["group"].nunique()
     by_household["group"] = households.groupby("household_id")["group_min"].first()
     # Months are separate, so distinct timestamps add up. A gap that spans two months is not seen here.
-    span = (by_household["last_ts"] - by_household["first_ts"]).dt.total_seconds() / 1800 + 1
-    by_household["expected_ts"] = span.round().astype(int)
-    by_household["missing_ts"] = by_household["expected_ts"] - by_household["distinct_ts"]
+    # Missing is counted between the first and last reading on the half-hour grid. A stamp off the grid is
+    # not a reading (in this data it is a row that says Null), and counting it stretched some spans by months.
+    span = (by_household["last_grid_ts"] - by_household["first_grid_ts"]).dt.total_seconds() / 1800 + 1
+    by_household["expected_ts"] = span.round().astype("Int64")  # empty when nothing is on the grid
+    by_household["missing_ts"] = by_household["expected_ts"] - by_household["grid_ts"]
     by_household["missing_share"] = by_household["missing_ts"] / by_household["expected_ts"]
     return by_household.reset_index()
 

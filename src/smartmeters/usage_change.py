@@ -60,6 +60,11 @@ def group_sizes(counts: pd.DataFrame, households: pd.Index) -> dict:
     return {group: int(sizes.get(group, 0)) for group in GROUPS}
 
 
+def month_terms(treated: pd.Series, month: pd.Series, months) -> pd.DataFrame:
+    """One 0 or 1 column per month in `months`: price-group days of that month."""
+    return pd.DataFrame({m: (treated & (month == m)).astype(float) for m in months})
+
+
 def pretrend(
     days: pd.DataFrame,
     y: pd.Series | None = None,
@@ -74,9 +79,10 @@ def pretrend(
     """
     if y is None:
         y, weight = days["kwh"] / days["readings"], days["readings"]
+    assert weight is not None, "y and weight come together"
     month = days["day"].dt.month
     treated = days["tariff_group"] == "ToU"
-    terms = pd.DataFrame({f"month_{m:02d}": (treated & (month == m)).astype(float) for m in range(1, 12)})
+    terms = month_terms(treated, month, range(1, 12))  # December is the reference
     result = fit(y, terms, days["household_id"], days["day"], weight)
     test = joint_test(result, list(terms.columns))
 
@@ -230,7 +236,7 @@ def monthly_gap(days: pd.DataFrame) -> pd.DataFrame:
     month = days["day"].dt.year * 100 + days["day"].dt.month
     treated = days["tariff_group"] == "ToU"
     months = sorted(month.unique())
-    terms = pd.DataFrame({m: (treated & (month == m)).astype(float) for m in months if m != 201212})
+    terms = month_terms(treated, month, [m for m in months if m != 201212])
     result = fit(days["kwh"] / days["readings"], terms, days["household_id"], days["day"], days["readings"])
     table = result.table().set_index("term")[["estimate", "low", "high"]].reindex(months, fill_value=0.0)
     table.index = pd.Index([f"{m // 100}-{m % 100:02d}" for m in months], name="month")

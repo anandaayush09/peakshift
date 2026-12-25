@@ -61,7 +61,8 @@ def monthly_contrast(spark: SparkSession, panel_dir: Path) -> pd.DataFrame:
     slots = spark.read.option("recursiveFileLookup", "true").parquet(str(panel_dir / "slot_parts"))
     frames = []
     for month in range(1, 13):
-        frames.append(month_contrast(slots.where(F.col("day_month") == month)).toPandas().assign(month=month))
+        part: pd.DataFrame = month_contrast(slots.where(F.col("day_month") == month)).toPandas()
+        frames.append(part.assign(month=month))
         print(f"contrast {month:02d} done", flush=True)
     return pd.concat(frames, ignore_index=True)
 

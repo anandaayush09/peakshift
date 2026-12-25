@@ -9,7 +9,9 @@ The rules are in docs/analysis_plan.md (the milestone 6 entry). Every output hol
 
 import json
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -203,13 +205,17 @@ def two_rule_line(x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray]
 
 
 def average_rank(scores: np.ndarray, y: np.ndarray) -> float:
-    """Rank correlation with the cuts, averaged over the seeds (the columns of `scores`)."""
+    """Rank correlation with the cuts, averaged over the seeds (the columns of `scores`).
+
+    A column that scores every household alike ranks nothing and counts as 0, the value for no use.
+    """
     ranks = pd.DataFrame(scores).rank().to_numpy()
     ranks -= ranks.mean(axis=0)
     target = pd.Series(y).rank().to_numpy()
     target -= target.mean()
     spread = np.sqrt((ranks**2).sum(axis=0) * (target**2).sum())
-    return float(np.mean(ranks.T @ target / spread))
+    together = ranks.T @ target
+    return float(np.mean(np.divide(together, spread, out=np.zeros_like(together), where=spread > 0)))
 
 
 def average_top(scores: np.ndarray, y: np.ndarray) -> float:
@@ -224,7 +230,7 @@ def summarise(scores: dict[str, np.ndarray], y: np.ndarray) -> tuple[pd.DataFram
     draws = {name: resampled(average_rank, s, y) for name, s in scores.items()}
     rows = []
     for name, s in scores.items():
-        row = {"name": name, "rank": average_rank(s, y)}
+        row: dict = {"name": name, "rank": average_rank(s, y)}
         row["rank_low"], row["rank_high"] = interval(draws[name])
         row["top_fifth_share"] = average_top(s, y)
         row["top_fifth_low"], row["top_fifth_high"] = interval(resampled(average_top, s, y))
@@ -369,7 +375,7 @@ def tables(panel_dir: Path, home_dir: Path) -> tuple[pd.DataFrame, dict[str, pd.
     return contrast, roles, inputs
 
 
-def final_model(kind: str, table: pd.DataFrame) -> tuple[object, dict]:
+def final_model(kind: str, table: pd.DataFrame) -> tuple[Any, dict]:
     """The winner fitted on every row of `table`, with its setting chosen by folds inside it."""
     x, y = table[list(INPUTS)].to_numpy(), table["cut"].to_numpy()
     setting = SETTINGS[kind][best_setting(kind, x, y, seed=0)[0]]
@@ -497,7 +503,7 @@ def run_charts(results_dir: Path = RESULTS_DIR, figures_dir: Path = Path("/work/
 
 
 def main(argv: list[str]) -> None:
-    steps = {"compare": run_compare, "sealed": run_sealed, "charts": run_charts}
+    steps: dict[str, Callable] = {"compare": run_compare, "sealed": run_sealed, "charts": run_charts}
     if len(argv) != 1 or argv[0] not in steps:
         raise SystemExit(f"usage: python -m smartmeters.models [{'|'.join(steps)}]")
     steps[argv[0]]()

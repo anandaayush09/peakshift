@@ -1,0 +1,32 @@
+# Updates once a month, one pull request per kind, so that one person can keep up.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      python:
+        patterns: ["*"]
+  # What the hosted app installs.
+  - package-ecosystem: pip
+    directory: /app
+    schedule:
+      interval: monthly
+    groups:
+      app:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      images:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

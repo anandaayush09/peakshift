@@ -10,6 +10,7 @@ households are dropped as soon as the tables are read. Every output holds group 
 
 import json
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -158,7 +159,7 @@ def can_tell_apart(contrast: pd.DataFrame) -> dict:
         halves = cuts(contrast, version, ODD_MONTHS)[["tariff_group", "cut"]].join(
             cuts(contrast, version, EVEN_MONTHS)["cut"], rsuffix="_even", how="inner"
         )
-        out = {}
+        out: dict = {}
         for group in GROUPS:
             part = year[year["tariff_group"] == group]
             pair = halves[halves["tariff_group"] == group]
@@ -185,7 +186,7 @@ def can_tell_apart(contrast: pd.DataFrame) -> dict:
 
 def errors(x: np.ndarray, y: np.ndarray) -> dict:
     """A straight line on x against the training average, out of fold, for each seed."""
-    runs = {"rmse": [], "rmse_baseline": [], "mae": [], "mae_baseline": []}
+    runs: dict[str, list] = {"rmse": [], "rmse_baseline": [], "mae": [], "mae_baseline": []}
     for seed in SEEDS:
         fold = folds(len(y), seed)
         line, average = np.empty(len(y)), np.empty(len(y))
@@ -374,7 +375,7 @@ def run_charts(results_dir: Path = RESULTS_DIR, figures_dir: Path = Path("/work/
 
 
 def main(argv: list[str]) -> None:
-    steps = {"check": run_check, "rules": run_rules, "charts": run_charts}
+    steps: dict[str, Callable] = {"check": run_check, "rules": run_rules, "charts": run_charts}
     if len(argv) != 1 or argv[0] not in steps:
         raise SystemExit(f"usage: python -m smartmeters.responders [{'|'.join(steps)}]")
     steps[argv[0]]()

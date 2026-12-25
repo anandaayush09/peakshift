@@ -89,7 +89,7 @@ def count_raw_problems(raw: DataFrame) -> dict:
         F.sum(is_null_literal.cast("long")).alias("kwh_null_literal"),
         F.sum((~kwh_ok & ~is_null_literal).cast("long")).alias("kwh_unparsed_other"),
         F.sum((~ts_ok).cast("long")).alias("ts_unparsed"),
-    ).first()
+    ).collect()[0]
     return {k: int(row[k] or 0) for k in row.asDict()}
 
 
@@ -112,7 +112,7 @@ def count_duplicates(spark: SparkSession, parquet_dir: Path) -> dict:
         row = per_key.agg(
             F.sum(F.col("n") - 1).alias("key"),
             F.sum(F.col("n") - F.col("distinct_values")).alias("exact"),
-        ).first()
+        ).collect()[0]
         key_dups += int(row["key"] or 0)
         exact_dups += int(row["exact"] or 0)
     return {"key_duplicates": key_dups, "exact_duplicates": exact_dups}

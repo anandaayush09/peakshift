@@ -12,12 +12,46 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the image
         run: docker build -t smartmeters .
       - name: Lint
         run: docker run --rm smartmeters ruff check --no-cache .
       - name: Format
         run: docker run --rm smartmeters ruff format --check --no-cache .
+      - name: Types
+        run: docker run --rm smartmeters mypy --cache-dir /dev/null
+      - name: Licences
+        run: docker run --rm smartmeters python -m smartmeters.licences
+      - name: Packages with known security holes
+        # One known exception, listed in docs/hosting.md: pillow, CVE-2026-137940, no fixed release yet.
+        run: >
+          docker run --rm smartmeters sh -c
+          "uv export --frozen --no-hashes --no-emit-project -o /tmp/packages.txt -q &&
+          uv tool run pip-audit==2.10.1 --no-deps --disable-pip --ignore-vuln CVE-2026-137940 -r /tmp/packages.txt"
       - name: Test
         run: docker run --rm smartmeters
+
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the image
+        run: docker build -t smartmeters .
+      - name: Run every step on made-up homes and find the planted answer
+        run: docker run --rm smartmeters python -m smartmeters.demo
+      - name: With nothing planted, find nothing
+        run: docker run --rm smartmeters python -m smartmeters.demo --no-response
+
+  codeql:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: python
+          build-mode: none
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
