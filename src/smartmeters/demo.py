@@ -70,7 +70,7 @@ def household_readings(rng: np.random.Generator, bands: pd.DataFrame, respond: b
     on average to a High and to a Low half-hour (negative means less use).
     """
     stamps = pd.date_range("2012-01-01 00:30", "2014-01-01 00:00", freq="30min")
-    start = (stamps - pd.Timedelta(minutes=30)).tz_localize("UTC").tz_convert("Europe/London")
+    start = (stamps - pd.Timedelta(30, unit="min")).tz_localize("UTC").tz_convert("Europe/London")
     start = start.tz_localize(None)
     band = bands.set_index("ts")["band"].reindex(start).to_numpy()  # empty outside 2013
     high, low = band == "High", band == "Low"
