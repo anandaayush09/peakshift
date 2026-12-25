@@ -2,7 +2,7 @@
 
 To try the steps without the data, use the demo in the [README](../README.md).
 
-You need Docker. The data is not in this repository, so download two files from the dataset page (see Data) and put them here:
+You need Docker. The data is not in this repository, so download two files from the [dataset page](https://data.london.gov.uk/dataset/smartmeter-energy-consumption-data-in-london-households-vqm0d) (UK Power Networks, CC BY 4.0) and put them here:
 
 - `data/raw/lcl/LCL-FullData.zip`
 - `data/raw/tariffs/Tariffs.xlsx`

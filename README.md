@@ -19,7 +19,7 @@ The whole study in one place is [docs/report.md](docs/report.md). The five repor
 | 5 | What can a simple rule say about who responds? | [Two rules](docs/responders.md) | A little; households differ and the difference is steady | v0.5.0 |
 | 6 | Do models do better than that rule? | [Three kinds of model](docs/models.md) | Not clearly | v0.6.0 |
 | 7 | Can a reader try a what-if on their own bill? | [A one-page app](docs/what_if.md) that runs locally | Timing decides who gains | v0.7.0 |
-| 8 | Is it tested, checked and runnable by someone else? | A demo on made-up households, and checks on every push | The demo finds what was planted in it | v0.8.0 |
+| 8 | Is it tested, checked and runnable by someone else? | A demo on made-up households, and checks set up to run on every push | The demo finds what was planted in it | v0.8.0 |
 | 9 | Can a non-technical reader see the answer? | [Five Power BI pages](docs/dashboard.md) | Page 1 gives the answer and the caution together | v0.9.0 |
 
 Version 1.0.0 is the finished project: the same work with the final report and the limits written up.
@@ -49,7 +49,7 @@ To run everything on the real data, with the times and memory I measured, see [d
 
 ## Deployment and limits
 
-The project runs on my laptop. The app is not hosted and I claim no production level.
+The project runs on my laptop. The app is not hosted and I claim no production level. The newer checks in `.github/workflows` have passed only on my machine, not yet on GitHub.
 
 - The households volunteered. Nothing here proves cause or says what others would do.
 - The data does not state its time zone, and the way I line up readings with price labels is a choice made from the data.

@@ -67,7 +67,16 @@ def test_the_short_answer_at_the_top():
     )
     saved = data("m4_bills_summary.json")["split_pounds_per_year"]["total"]
     fell = -data("m3_usage_change_summary.json")["headline"]["estimate_percent"]
-    check([f"used about {-high:.3f} kWh less per half-hour", f"paid about {saved:.0f} pounds a year less"])
+    null_rows = data("m2_audit_summary.json")["null_kwh_rows"]
+    check(
+        [
+            f"used about {-high:.3f} kWh less per half-hour",
+            f"paid about {saved:.0f} pounds a year less",
+            f"about {fell:.1f} percent less in total",
+            f"About {saved:.0f} pounds a year less",
+            f"{null_rows:,} rows are not readings",
+        ]
+    )
     check(
         [
             f"used about {-high:.3f} kWh less per half-hour than usual for that time of day, "

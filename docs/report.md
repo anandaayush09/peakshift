@@ -162,7 +162,7 @@ This rests on the two groups moving alike without the prices, and households cho
 
 **Why.** Until then only I had run it.
 
-**What I did.** A demo that runs the real steps on made-up households with a planted response, type, licence and package checks on every push, and documents on [architecture](architecture.md), the [data](data_card.md) and [hosting](hosting.md).
+**What I did.** A demo that runs the real steps on made-up households with a planted response, type, licence and package checks set up to run on every push (they have not run on GitHub yet), and documents on [architecture](architecture.md), the [data](data_card.md) and [hosting](hosting.md).
 
 **What I found.** From a fresh clone the demo agreed with what was planted on every check. It takes about half an hour on my laptop, far longer than I aimed for.
 
