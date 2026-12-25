@@ -146,7 +146,7 @@ def report_tables(results_dir: Path) -> dict[str, pd.DataFrame]:
     lows = steps["saving_from_pounds"].tolist()
     spread = pd.DataFrame(
         {
-            "saving_step": [f"under {lows[1]:.0f}", *(f"{low:.0f}" for low in lows[1:])],
+            "saving_step": [f"<{lows[1]:.0f}", *(f"{low:.0f}" for low in lows[1:-1]), f"{lows[-1]:.0f}+"],
             "step_sort": range(1, len(lows) + 1),
             "share_price": steps["share_tou"],
             "share_flat": steps["share_std"],

@@ -3,9 +3,9 @@
   "name": "19a288b013514eea825c",
   "position": {
     "x": 30,
-    "y": 65,
+    "y": 62,
     "width": 1220,
-    "height": 270,
+    "height": 303,
     "z": 1,
     "tabOrder": 1
   },
@@ -101,34 +101,6 @@
         "isDefaultSort": false
       }
     },
-    "objects": {
-      "grid": [
-        {
-          "properties": {
-            "textSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "11D"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "total": [
-        {
-          "properties": {
-            "totals": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ]
-    },
     "visualContainerObjects": {
       "general": [
         {
@@ -144,6 +116,19 @@
         }
       ],
       "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "actionButtonSection": [
         {
           "properties": {
             "show": {

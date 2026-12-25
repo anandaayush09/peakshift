@@ -16,6 +16,22 @@ The households chose the changing price, so no page says the prices would do the
 
 The report does no analysis of its own. `python -m smartmeters.export` writes its tables from the 2013 group profile and from the files in `results/`, and the report only draws them. The what-if calculator is not in it: that is the app in [what_if.md](what_if.md).
 
+## The pages
+
+Pictures from Power BI's own PDF export, so the report can be read without Power BI: [all five pages as one PDF](figures/m9_power_bi_report.pdf). The filters on page 2 work only in Power BI.
+
+![Page 1: use at expensive times 5.8 percent lower, at cheap times 4.4 percent higher, 13 pounds a year saved, and a warning that the homes volunteered](figures/m9_1_answer.png)
+
+![Page 2: average use through the day in London time, both groups lowest before dawn and highest in the early evening](figures/m9_2_day.png)
+
+![Page 3: 86 percent of changing-price homes paid less, how the yearly savings are spread and where they came from](figures/m9_3_bills.png)
+
+![Page 4: bigger homes cut more, but no way of picking a fifth of homes beforehand finds much more than a third of the cut](figures/m9_4_who.png)
+
+![Page 5: how sure each finding is, the check against Python saying match in all six rows, and what the trial cannot say](figures/m9_5_trust.png)
+
+I opened the project in Power BI Desktop, refreshed it and tried both filters on page 2. With July chosen the evening peak moves from 19:00 to 21:30 for the flat price and 22:00 for the changing price.
+
 ## Data model
 
 All tables are CSV files written by `python -m smartmeters.export`. They hold group totals only, never a household row.
@@ -115,9 +131,9 @@ The `report_` tables have one measure for each column they draw, a `SUM` or `MAX
 
 ## The saved project
 
-`bi/smart_meters.pbip` opens in Power BI Desktop. The model and the page are text files under `bi/smart_meters.SemanticModel/` and `bi/smart_meters.Report/`, so a change shows up in a Git diff. `bi/.gitignore` leaves out the two things Desktop keeps only for this machine: a cached copy of the data and settings tied to the Windows account.
+`bi/smart_meters.pbip` opens in Power BI Desktop. The model and the pages are text files under `bi/smart_meters.SemanticModel/` and `bi/smart_meters.Report/`, so a change shows up in a Git diff. `bi/.gitignore` leaves out the two things Desktop keeps only for this machine: a cached copy of the data and settings tied to the Windows account.
 
-The project expects the five CSV files in `C:\bi\smart-meters`. To use another folder, change the `DataFolder` parameter in Power Query.
+The project expects the CSV files in `C:\bi\smart-meters`. To use another folder, change the `DataFolder` parameter in Power Query.
 
 The file's regional settings are English (United Kingdom) for reading the CSV files and for showing numbers, so the total reads 93,024,217. Desktop first built the model with my Windows region, English (India), and Desktop does not let a model's own language change afterwards: I tried editing it in the text files and Desktop refused to open the project. `model.tmdl` therefore still says `culture: en-IN`. It does not change any number or format on the page.
 

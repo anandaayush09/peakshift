@@ -74,6 +74,8 @@ def test_the_report_tables_say_what_the_results_say():
     assert top["low_share_change"] == pytest.approx(0.044, abs=0.001)
     assert top["saving_pounds"] == pytest.approx(13.4, abs=0.05)
     assert len(tables["report_saving_spread"]) == 28
+    steps = tables["report_saving_spread"]["saving_step"]
+    assert (steps.iloc[0], steps.iloc[1], steps.iloc[-1]) == ("<-50", "-50", "80+")
     assert tables["report_saving_spread"][["share_price", "share_flat"]].sum().tolist() == pytest.approx(
         [1.0, 1.0]
     )

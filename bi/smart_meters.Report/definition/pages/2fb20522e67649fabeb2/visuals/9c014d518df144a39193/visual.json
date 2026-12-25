@@ -3,17 +3,17 @@
   "name": "9c014d518df144a39193",
   "position": {
     "x": 30,
-    "y": 390,
+    "y": 408,
     "width": 760,
-    "height": 310,
+    "height": 312,
     "z": 3,
     "tabOrder": 3
   },
   "visual": {
-    "visualType": "pivotTable",
+    "visualType": "tableEx",
     "query": {
       "queryState": {
-        "Rows": {
+        "Values": {
           "projections": [
             {
               "field": {
@@ -46,11 +46,7 @@
               "nativeQueryRef": "band",
               "active": true,
               "displayName": "Price band"
-            }
-          ]
-        },
-        "Values": {
-          "projections": [
+            },
             {
               "field": {
                 "Measure": {
@@ -64,7 +60,8 @@
               },
               "queryRef": "fact_group_halfhour.Reading count",
               "nativeQueryRef": "Reading count",
-              "displayName": "Readings"
+              "displayName": "Readings",
+              "active": true
             },
             {
               "field": {
@@ -79,7 +76,8 @@
               },
               "queryRef": "fact_group_halfhour.Mean kWh per half-hour",
               "nativeQueryRef": "Mean kWh per half-hour",
-              "displayName": "Mean kWh"
+              "displayName": "Mean kWh",
+              "active": true
             },
             {
               "field": {
@@ -93,7 +91,8 @@
                 }
               },
               "queryRef": "fact_group_halfhour.Python mean",
-              "nativeQueryRef": "Python mean"
+              "nativeQueryRef": "Python mean",
+              "active": true
             },
             {
               "field": {
@@ -108,10 +107,42 @@
               },
               "queryRef": "fact_group_halfhour.Matches Python",
               "nativeQueryRef": "Matches Python",
-              "displayName": "Check"
+              "displayName": "Check",
+              "active": true
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_group_halfhour"
+                  }
+                },
+                "Property": "tariff_group"
+              }
+            },
+            "direction": "Ascending"
+          },
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "dim_price_band"
+                  }
+                },
+                "Property": "band"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "visualContainerObjects": {
@@ -129,6 +160,19 @@
         }
       ],
       "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "actionButtonSection": [
         {
           "properties": {
             "show": {

@@ -87,6 +87,23 @@ def test_no_figure_is_typed_by_hand():
     assert figures <= TYPED
 
 
+def test_no_visual_shows_the_automatic_extras():
+    # Desktop adds a subtitle of field names to a chart ("by saving_step") and prints sort and filter buttons
+    # into a table. Both reach the PDF unless switched off.
+    switched_off = {
+        "Chart": ("visualContainerObjects", "subTitle"),
+        "tableEx": ("visualContainerObjects", "actionButtonSection"),
+    }
+    checked = set()
+    for visual in (v["visual"] for v in visuals()):
+        for kind, (group, name) in switched_off.items():
+            if visual["visualType"].endswith(kind):
+                show = visual[group][name][0]["properties"]["show"]
+                assert show["expr"]["Literal"]["Value"] == "false", visual["visualType"]
+                checked.add(kind)
+    assert checked == set(switched_off)
+
+
 def test_the_export_writes_every_column_the_model_reads(tmp_path):
     profile = pd.DataFrame(
         {
