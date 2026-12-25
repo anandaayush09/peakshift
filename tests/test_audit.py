@@ -91,6 +91,25 @@ def test_gaps_and_missing_half_hours_are_found_per_household(audited):
     assert households.loc["C", "max_gap_minutes_in_month"] == 15
     assert households.loc["B", "groups_seen"] == 2
     assert households.loc["A", "groups_seen"] == 1
+    # C's stamp at 00:15 is off the grid: the span starts at 00:30, not before it.
+    assert households.loc["C", "expected_ts"] == 1
+    assert households.loc["C", "missing_ts"] == 0
+
+
+def test_a_household_with_nothing_on_the_grid_has_no_missing_share(tmp_path):
+    frame = get_spark("test").createDataFrame(
+        [("D", "Std", t(1, 0, 15), None), ("E", "Std", t(1, 0, 30), 1.0)],
+        "household_id string, tariff_group string, ts timestamp, kwh double",
+    )
+    frame.selectExpr("*", "year(ts) AS year", "month(ts) AS month").write.partitionBy(
+        "year", "month"
+    ).parquet(str(tmp_path / "readings"))
+    households, _, _ = audit_months(get_spark("test"), tmp_path / "readings")
+
+    share = household_table(households).set_index("household_id")["missing_share"]
+
+    assert share.isna().loc["D"]
+    assert share.loc["E"] == 0
 
 
 def test_gaps_over_a_limit_are_counted(audited):
