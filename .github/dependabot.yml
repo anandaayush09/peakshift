@@ -5,6 +5,10 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # A new major pandas is a planned change: pandas 3 made some arrays read-only and six tests failed.
+    ignore:
+      - dependency-name: pandas
+        update-types: ["version-update:semver-major"]
     groups:
       python:
         patterns: ["*"]
@@ -13,6 +17,10 @@ updates:
     directory: /app
     schedule:
       interval: monthly
+    # A new major pandas is a planned change: pandas 3 made some arrays read-only and six tests failed.
+    ignore:
+      - dependency-name: pandas
+        update-types: ["version-update:semver-major"]
     groups:
       app:
         patterns: ["*"]
@@ -20,6 +28,10 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # pyproject.toml needs Python 3.12; a newer image would only make uv download 3.12 into it.
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     groups:
       images:
         patterns: ["*"]
