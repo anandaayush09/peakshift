@@ -137,7 +137,7 @@ def write_inputs(folder: Path, respond: bool) -> dict:
 
 
 def run_steps(work: Path, say) -> None:
-    """The real steps, in the order the README gives, each writing under `work`."""
+    """The real steps, in the order docs/running.md gives, each writing under `work`."""
     tariffs, results, scratch = work / "Tariffs.xlsx", work / "results", work / "scratch"
     parquet, profile = scratch / "parquet", scratch / "group_half_hour_2013.csv"
     days, homes, audited = scratch / "panel", scratch / "home", scratch / "audit"

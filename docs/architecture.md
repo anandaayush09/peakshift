@@ -28,7 +28,7 @@ flowchart TD
 
 ## Steps
 
-"Scratch" is a Docker volume for files that are large or hold one row per household. Only group figures go to `results/`.
+"Scratch" is a Docker volume for files that are large or hold one row per household. `results/` holds group figures, with one exception: `m2_audit_odd_rows.csv` lists the 5,560 rows that are not readings one by one, with their group and time and no household id.
 
 | Step | Reads | Writes |
 |---|---|---|
