@@ -65,15 +65,20 @@ def test_the_short_answer_at_the_top():
     high, low = (
         float(pick("m3_within_2013.csv", band=b, labels="aligned")["gap_kwh"]) for b in ("High", "Low")
     )
-    saved = data("m4_bills_summary.json")["split_pounds_per_year"]["total"]
+    split = data("m4_bills_summary.json")["split_pounds_per_year"]
+    saved = split["total"]
+    # The text calls the tariff's part "a third". The saving is each home's own use priced both ways.
+    assert round(3 * split["from_the_tariff"] / saved) == 1
     fell = -data("m3_usage_change_summary.json")["headline"]["estimate_percent"]
     null_rows = data("m2_audit_summary.json")["null_kwh_rows"]
     check(
         [
             f"used about {-high:.3f} kWh less per half-hour",
-            f"paid about {saved:.0f} pounds a year less",
+            f"their use cost about {saved:.0f} pounds a year less than the same use would have "
+            "at the flat price, "
+            "about a third of that from the tariff itself",
             f"about {fell:.1f} percent less in total",
-            f"About {saved:.0f} pounds a year less",
+            f"About {saved:.0f} pounds a year cheaper than the same use at the flat price",
             f"{null_rows:,} rows are not readings",
         ]
     )
@@ -82,12 +87,16 @@ def test_the_short_answer_at_the_top():
             f"used about {-high:.3f} kWh less per half-hour than usual for that time of day, "
             f"and about {low:.3f} more when it was Low",
             f"by about {fell:.1f} percent",
-            f"about {saved:.0f} pounds a year against the flat price",
+            f"about {saved:.0f} pounds a year less than the same use at the flat price",
             f"about {-high:.3f} kWh less per half-hour when High, about {low:.3f} more when Low",
             f"| By about {fell:.1f} percent |",
-            f"| About {saved:.0f} pounds a year lower |",
+            f"| About {saved:.0f} pounds a year cheaper than the same use at the flat price |",
         ],
         "docs/report.md",
+    )
+    check(
+        [f"household's use cost about {saved:.0f} pounds a year less than the same use would have"],
+        "docs/bills.md",
     )
 
 

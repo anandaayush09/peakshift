@@ -1,6 +1,6 @@
 # Did changing electricity prices change what London households did?
 
-**Short answer.** Measured against households on a flat price, when the price was High, households on the changing prices used about 0.015 kWh less per half-hour than usual for that time of day, moved some use to cheap times, and paid about 13 pounds a year less than on the flat price. They had volunteered, so this does not prove that the prices would do the same to anyone.
+**Short answer.** Measured against households on a flat price, when the price was High, households on the changing prices used about 0.015 kWh less per half-hour than usual for that time of day, and moved some use to cheap times. At listed prices, their use cost about 13 pounds a year less than the same use would have at the flat price, about a third of that from the tariff itself. They had volunteered, so this does not prove that the prices would do the same to anyone.
 
 ![Page 1 of the report: the answer in three figures](docs/figures/m9_1_answer.png)
 
@@ -15,7 +15,7 @@ The whole study in one place is [docs/report.md](docs/report.md). The five repor
 | 1 | Does a simple comparison run from raw data to a chart? | The raw zip runs through to a table of 2013 means | The price group used less in every band, which by itself says nothing about the prices | v0.1.0 |
 | 2 | Can the data be trusted? | [A data audit](docs/data_audit.md) | Mostly. The readings and price labels are half an hour apart in a way that changes with the clock change; 5,560 rows are not readings | v0.2.0 |
 | 3 | Did usage change? | [Two comparisons](docs/usage_change.md) | Yes, mostly in timing; about 2.6 percent less in total, which is less certain | v0.3.0 |
-| 4 | What happened to bills? | [Bills at both prices](docs/bills.md) | About 13 pounds a year less, part of it from the tariff being cheaper anyway | v0.4.0 |
+| 4 | What happened to bills? | [Bills at both prices](docs/bills.md) | About 13 pounds a year cheaper than the same use at the flat price, a third of it because the tariff was cheaper anyway | v0.4.0 |
 | 5 | What can a simple rule say about who responds? | [Two rules](docs/responders.md) | A little; households differ and the difference is steady | v0.5.0 |
 | 6 | Do models do better than that rule? | [Three kinds of model](docs/models.md) | Not clearly | v0.6.0 |
 | 7 | Can a reader try a what-if on their own bill? | [A one-page app](docs/what_if.md) that runs locally | Timing decides who gains | v0.7.0 |
@@ -26,7 +26,7 @@ Version 1.0.0 is the finished project: the same work with the final report and t
 
 ## Conclusion
 
-For households that chose it, a price that changes by the half-hour moved some use from expensive to cheap times and lowered bills a little. It says nothing sure about households that would be moved onto such a price without asking, and picking in advance who will respond did not work well. A trial that assigns the price at random, or makes it the default, would be needed for that.
+For households that chose it, a price that changes by the half-hour moved some use from expensive to cheap times, and at listed prices their use cost a little less than it would have at the flat price. It says nothing sure about households that would be moved onto such a price without asking, and picking in advance who will respond did not work well. A trial that assigns the price at random, or makes it the default, would be needed for that.
 
 ## Try it without the data
 

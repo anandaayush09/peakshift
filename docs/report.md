@@ -8,7 +8,7 @@ In 2013 about 1,100 households in the Low Carbon London trial had electricity pr
 
 - **Timing changed.** Measured against flat-price households, when the price was High, price-group households used about 0.015 kWh less per half-hour than usual for that time of day, and about 0.013 more when it was Low.
 - **Total use fell a little,** by about 2.6 percent. This is small and not settled.
-- **Bills were lower** by about 13 pounds a year against the flat price, about two thirds of it going with moving use and one third from the tariff itself.
+- **Their use cost less** at listed prices: about 13 pounds a year less than the same use at the flat price, about two thirds of it going with moving use and one third from the tariff itself.
 - **Who responded** differs a lot between households, and little known beforehand picks them out. Size helps most.
 - **The households volunteered,** so none of this shows that the same prices would do the same to anyone.
 
@@ -191,13 +191,13 @@ This rests on the two groups moving alike without the prices, and households cho
 |---|---|---|
 | Did use move out of expensive times? | Yes: about 0.015 kWh less per half-hour when High, about 0.013 more when Low, against flat-price homes | Clear, under every way of lining up the labels |
 | Did total use fall? | By about 2.6 percent | Likely, not settled |
-| What happened to bills? | About 13 pounds a year lower | At listed prices; the split between habits and tariff is an association |
+| What happened to bills? | About 13 pounds a year cheaper than the same use at the flat price | At listed prices; the split between habits and tariff is an association |
 | Who responded most? | Differs a lot; bigger homes cut more kWh | Households differ: clear. Picking them beforehand: weak |
 | Would it work for anyone? | Not known | The households volunteered |
 
 ## Conclusion
 
-For households that chose it, a price that changes by the half-hour moved some use from expensive to cheap times and lowered bills a little. Someone deciding whether to offer such prices should expect a modest shift from volunteers, should not expect to pick in advance who will respond, and should not read these figures as what would happen if households were moved onto the tariff without asking. To learn that needs a trial that assigns the price at random, or makes it the default.
+For households that chose it, a price that changes by the half-hour moved some use from expensive to cheap times, and at listed prices their use cost a little less than it would have at the flat price. Someone deciding whether to offer such prices should expect a modest shift from volunteers, should not expect to pick in advance who will respond, and should not read these figures as what would happen if households were moved onto the tariff without asking. To learn that needs a trial that assigns the price at random, or makes it the default.
 
 ## How the work was checked
 

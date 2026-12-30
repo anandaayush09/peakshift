@@ -2,7 +2,7 @@
 
 This page prices each household's electricity two ways, at the changing prices (High 67.20p, Low 3.99p, Normal 11.76p per kWh) and at the flat 14.228p, and asks what the price group saved and why. Every number comes from a file in `results/` written by the code in `src/smartmeters/`. The rules were written in [analysis_plan.md](analysis_plan.md) before any bill was computed, together with what I already knew from milestones 1 and 3.
 
-The short answer: at listed prices a price-group household paid about 13 pounds a year less than it would have on the flat price, on a bill of about 480 pounds. Roughly two thirds of that goes with moving use to cheaper times and one third comes from the tariff itself. That split is an association, not a proven effect, because the check on 2012 failed.
+The short answer: at listed prices a price-group household's use cost about 13 pounds a year less than the same use would have at the flat price, on a bill of about 480 pounds. Roughly two thirds of that goes with moving use to cheaper times and one third comes from the tariff itself. That split is an association, not a proven effect, because the check on 2012 failed.
 
 To rerun it inside the container after milestone 3:
 
