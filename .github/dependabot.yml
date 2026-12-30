@@ -9,6 +9,9 @@ updates:
     ignore:
       - dependency-name: pandas
         update-types: ["version-update:semver-major"]
+      # Streamlit does not accept the next major pyarrow yet. Remove this once it does.
+      - dependency-name: pyarrow
+        update-types: ["version-update:semver-major"]
     groups:
       python:
         patterns: ["*"]
