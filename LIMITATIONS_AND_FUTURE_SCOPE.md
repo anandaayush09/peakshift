@@ -27,8 +27,8 @@
 
 - The large steps run close to the memory limit of a small Docker machine. A second ingest run logged out-of-memory errors that Spark recovered from.
 - Only one month of the main table has been rebuilt independently with pandas.
-- The checks in `.github/workflows` last ran on GitHub at milestone 2. The type, licence, package, demo and code scan checks added since have run only on my machine, or not at all for the code scan.
-- The demo takes about half an hour on my laptop.
+- The checks in `.github/workflows` passed on GitHub on 2026-12-26. They test the code and run the demo, not the full run on the real data.
+- The demo takes about half an hour on my laptop. On GitHub's runner it took about 2 minutes.
 - Nobody outside the project has read the report pages yet, so I do not know whether a reader who is new to it gets the answer from page 1.
 - The Power BI report and the full run on the real data have been done on one machine. The app is not hosted.
 - One known security hole is left in pillow, a package that Streamlit installs (CVE-2026-137940), with no fixed release yet; see [docs/hosting.md](docs/hosting.md).
