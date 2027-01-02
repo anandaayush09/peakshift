@@ -19,6 +19,7 @@
 
 - Total use fell by less than the gap between the groups moves by itself within 2012.
 - The split of the saving into habits and tariff failed its 2012 check.
+- I looked at several outcomes, four ways of lining up the price labels and several rules and models. The intervals are not widened for making that many comparisons.
 - The model inputs cover one autumn, October to December 2012.
 - The group means in the first comparison are weighted by readings, not by households. The two ratios differ by at most 0.003.
 - Weather is not in the model. Date effects remove what all households share, not how differently homes react to cold.

@@ -245,3 +245,270 @@ def test_the_report_pages():
         ],
         "docs/dashboard.md",
     )
+
+
+def interval(row: dict, digits: int, value: str, low: str = "low", high: str = "high", sign: str = "") -> str:
+    """An estimate with its interval, written the way the pages write it."""
+    a, b, c = (format(float(row[key]), f"{sign}.{digits}f") for key in (value, low, high))
+    return f"{a} ({b} to {c})"
+
+
+def test_the_usage_page():
+    usage, pretrend = data("m3_usage_change_summary.json"), data("m3_pretrend_summary.json")
+    runs = [
+        f"| {interval(r, 4, 'estimate')} | {float(r['estimate_percent']):.1f} | "
+        f"{int(r['households_std']):,} / {int(r['households_tou']):,} |"
+        for r in rows("m3_usage_change.csv")
+        if r["outcome"] == "kwh_per_half_hour"
+    ]
+    daily = pick("m3_usage_change.csv", outcome="daily_kwh")
+    shares = []
+    for labels in ("aligned", "written", "later", "earlier"):
+        cells = [
+            interval(
+                pick("m3_usage_change.csv", outcome=f"{band}_share_points", labels=labels),
+                2,
+                "estimate",
+                sign="+",
+            )
+            for band in ("high", "low")
+        ] + [
+            interval(pick("m3_within_2013.csv", band=band, labels=labels), 4, "gap_kwh", sign="+")
+            for band in ("High", "Low")
+        ]
+        shares.append(" | ".join(cells) + " |")
+    moved = []
+    for band in ("high", "low"):
+        row = pick("m3_usage_change.csv", outcome=f"{band}_share_points", labels="aligned")
+        before = float(row["tou_mean_2013"]) - float(row["estimate"])
+        moved.append((100 * abs(float(row["estimate"])) / before, before))
+    check(
+        [
+            *runs,
+            *shares,
+            f"(p = {pretrend['joint_test']['p_value']:.2f}",
+            f"{pretrend['largest_monthly_gap_percent_of_tou_mean']:.1f} percent",
+            f"daily use fell by {-float(daily['estimate']):.3f} kWh "
+            f"({-float(daily['high']):.3f} to {-float(daily['low']):.3f})",
+            f"gives {usage['plain_change_check']['difference']:.4f} kWh",
+            f"{moved[0][0]:.1f} percent below what it would have been ({moved[0][1]:.2f} points)",
+            f"{moved[1][0]:.1f} percent above ({moved[1][1]:.2f} points)",
+        ],
+        "docs/usage_change.md",
+    )
+
+
+def test_the_bills_page():
+    yearly = {
+        r["group"]: r
+        for r in rows("m4_yearly_bills.csv")
+        if r["labels"] == "aligned" and r["sample"] == "at_least_95_percent_of_2013"
+    }
+
+    def both(value: str, median: str) -> str:
+        return " | ".join(
+            f"{float(yearly[g][value]):.1f} ({float(yearly[g][median]):.1f})" for g in ("Std", "ToU")
+        )
+
+    split = []
+    names = {
+        "aligned": "Chosen alignment",
+        "written": "As written",
+        "later": "Half an hour later",
+        "earlier": "Half an hour earlier",
+    }
+    for labels, name in names.items():
+        total, moving, tariff = (
+            pick("m4_split.csv", labels=labels, part=part)
+            for part in ("total", "from_moving_use", "from_the_tariff")
+        )
+        split.append(
+            f"| {name} | {float(total['pounds_per_year']):.2f} | "
+            f"{interval(moving, 2, 'pounds_per_year', 'low_pounds', 'high_pounds')} | "
+            f"{float(tariff['pounds_per_year']):.2f} |"
+        )
+    parts = data("m4_bills_summary.json")["split_pounds_per_year"]
+    p_values = [v["joint_test"]["p_value"] for v in data("m4_before_summary.json")["by_labels"].values()]
+    check(
+        [
+            f"| Flat cost, mean (median) | {both('mean_flat', 'median_flat')} |",
+            f"| Changing-price cost, mean (median) | {both('mean_changing', 'median_changing')} |",
+            f"| Saving, mean (median) | {both('mean_saving', 'median_saving')} |",
+            f"| Households that pay less | {100 * float(yearly['Std']['share_paying_less']):.0f} percent | "
+            f"{100 * float(yearly['ToU']['share_paying_less']):.0f} percent |",
+            *split,
+            f"(p between {min(p_values):.4f} and {max(p_values):.4f}",
+            f"({parts['std_households_total']:.2f} pounds)",
+            f"only {parts['total'] - parts['std_households_total']:.1f} pounds higher",
+        ],
+        "docs/bills.md",
+    )
+
+
+def test_the_responders_page():
+    spread = data("m5_spread.json")
+    aligned = spread["by_labels"]["aligned"]
+    beyond = aligned["beyond_flat_95th"]
+    tou, std = (aligned[g]["odd_even_rank_correlation"] for g in ("ToU", "Std"))
+    evening, size, late = (
+        pick("m5_rules.csv", labels="aligned", rule=r)
+        for r in ("evening_share", "size", "evening_share_to_23")
+    )
+    fifths = [
+        float(r["mean_cut_kwh"])
+        for r in rows("m5_by_fifth.csv")
+        if r["rule"] == "evening_share" and r["group"] == "ToU"
+    ]
+    check(
+        [
+            f"average cut is {spread['mean_cut_all_tou_kwh']:.4f} kWh",
+            f"{100 * beyond['share']:.0f} percent of price-group households are above the flat group's 95th "
+            f"percentile (95 percent interval {100 * beyond['low']:.0f} to {100 * beyond['high']:.0f})",
+            f"is {tou['value']:.2f} in the price group ({tou['low']:.2f} to {tou['high']:.2f}) and "
+            f"{std['value']:.2f} in the flat group ({std['low']:.2f} to {std['high']:.2f})",
+            "| "
+            + " | ".join(interval(r, 2, "rank", "rank_low", "rank_high") for r in (evening, size))
+            + " |",
+            "| " + " | ".join(f"{float(r['flat_rank']):.2f}" for r in (evening, size)) + " |",
+            "| "
+            + " | ".join(
+                f"{100 * float(r['top_fifth_share']):.0f} percent "
+                f"({100 * float(r['top_fifth_low']):.0f} to {100 * float(r['top_fifth_high']):.0f})"
+                for r in (evening, size)
+            )
+            + " |",
+            "| " + " | ".join(f"{float(r['percent_rank']):.2f}" for r in (evening, size)) + " |",
+            f"{fifths[0]:.3f} kWh per half-hour in the lowest fifth and {fifths[-1]:.3f} in the highest",
+            f"rank correlation {float(late['rank']):.2f}, top fifth "
+            f"{100 * float(late['top_fifth_share']):.0f} percent",
+        ],
+        "docs/responders.md",
+    )
+
+
+def test_the_model_pages():
+    names = {
+        "evening_rule": "Evening rule",
+        "size_rule": "Size rule",
+        "two_rule_line": "Line on both rules",
+        "ridge": "Ridge",
+        "forest": "Random forest",
+        "boosting": "Gradient boosting",
+    }
+
+    def line(row: dict, name: str) -> str:
+        return (
+            f"| {name} | {interval(row, 2, 'rank', 'rank_low', 'rank_high')} | "
+            f"{100 * float(row['top_fifth_share']):.0f} percent |"
+        )
+
+    working = {r["name"]: r for r in rows("m6_compare.csv") if r["labels"] == "aligned"}
+    sealed = {r["name"]: r for r in data("m6_sealed.json")["scores"]}
+    winner = data("m6_winner.json")
+    leads = [winner["lead"][k] for k in ("size_rule", "two_rule_line")]
+    slices = {r["group"]: float(r["rank"]) for r in rows("m6_slices.csv")}
+    size = pick("m6_inputs.csv", input="size")
+    check(
+        [
+            *(line(working[key], name) for key, name in names.items()),
+            *(
+                line(sealed[key], names[key])
+                for key in ("evening_rule", "size_rule", "two_rule_line", "forest")
+            ),
+            f"Its lead is {leads[0][0]:.3f} over size (interval {leads[0][1]:.3f} to {leads[0][2]:.3f}) and "
+            f"{leads[1][0]:.3f} over the line ({leads[1][1]:.3f} to {leads[1][2]:.3f})",
+            f"it reaches {winner['flat_group_rank']:.2f}",
+            f"the score falls by {float(size['rank_lost']):.3f} (interval {float(size['low']):.3f} to "
+            f"{float(size['high']):.3f})",
+            f"is {slices['smallest third']:.2f}, within the middle third {slices['middle third']:.2f} and "
+            f"within the largest third {slices['largest third']:.2f}",
+        ],
+        "docs/models.md",
+    )
+    check(
+        [
+            f"| 753, out of fold | {interval(working['forest'], 2, 'rank', 'rank_low', 'rank_high')} | "
+            f"{100 * float(working['forest']['top_fifth_share']):.0f} percent |",
+            "| 251, sealed, scored once | "
+            f"{interval(sealed['forest'], 2, 'rank', 'rank_low', 'rank_high')} | "
+            f"{100 * float(sealed['forest']['top_fifth_share']):.0f} percent |",
+        ],
+        "docs/model_card.md",
+    )
+
+
+def test_the_what_if_page():
+    kwh = 3100
+
+    def row(evening: str, move: str = "0", labels: str = "aligned") -> dict:
+        return pick("m7_whatif.csv", labels=labels, evening=evening, move=move)
+
+    def pounds(r: dict, column: str) -> int:
+        return round(float(r[column]) * kwh / 100)
+
+    def paying(r: dict) -> str:
+        return f"{100 * float(r['share_paying_less']):.0f} percent"
+
+    others = [pounds(row("all", labels=v), "rate_p50") for v in ("written", "later", "earlier")]
+    check(
+        [
+            f"{int(row('all')['households']):,} households",
+            f"| Not said | {pounds(row('all'), 'rate_p50')} pounds | "
+            f"{-pounds(row('all'), 'rate_p5')} more and {pounds(row('all'), 'rate_p95')} less | "
+            f"{paying(row('all'))} |",
+            f"| Less than most | {pounds(row('less'), 'rate_p50')} pounds | "
+            f"{-pounds(row('less'), 'rate_p5')} more and {pounds(row('less'), 'rate_p95')} less | "
+            f"{paying(row('less'))} |",
+            f"raises the middle saving from {pounds(row('all'), 'rate_p50')} to "
+            f"{pounds(row('all', '10'), 'rate_p50')} pounds",
+            f"from {paying(row('all'))[:-8]} to {paying(row('all', '10'))}",
+            f"from {paying(row('more'))[:-8]} to {paying(row('more', '10'))}",
+            f"the middle saving to {pounds(row('all', 'trial'), 'rate_p50')} pounds",
+            f"between {min(others)} and {max(others)} pounds",
+        ],
+        "docs/what_if.md",
+    )
+
+
+def test_the_data_audit_page():
+    audit, houses = data("m2_audit_summary.json"), data("m2_audit_household_summary.json")
+    kept = data("m2_exclusion_counts.json")
+    missing, over = audit["missing_share_quantiles"], audit["households_with_missing_share_over"]
+    clock = []
+    for season, shift in (("winter", "-1"), ("summer", "1")):
+        at, best = (pick("m2_clock_test.csv", season=season, shift_half_hours=s) for s in ("0", shift))
+        clock.append(
+            f"| {season.title()} | {float(at['high_mean_ratio']):.4f} | {int(shift):+d} | "
+            f"{float(best['high_mean_ratio']):.4f} | "
+            f"{interval(best, 4, 'high_gap_to_shift0', 'high_gap_ci_low', 'high_gap_ci_high')} |"
+        )
+    gaps = sum(int(r["long_gaps"]) for r in rows("m2_audit_long_gaps.csv"))
+    ratios = [
+        f"{float(r['tou_over_std_reading_weighted_mean']):.4f} against "
+        f"{float(r['tou_over_std_household_weighted_mean']):.4f}"
+        for r in rows("m2_weighting_check.csv")
+        if r["tariff_group"] == "ToU"
+    ]
+    check(
+        [
+            f"{audit['rows']:,} half-hourly readings (kWh) from {audit['households']:,} households",
+            *clock,
+            f"{gaps:,} gaps of a day or more",
+            f"({audit['rows_per_slot_min']:,} to {audit['rows_per_slot_max']:,} rows each)",
+            f"{audit['off_grid_rows']:,} rows are off the grid",
+            f"largest reading is {audit['kwh_max_by_group']['Std']:.2f} kWh (Std) and "
+            f"{audit['kwh_max_by_group']['ToU']:.2f} kWh (ToU)",
+            f"{audit['rows_over_threshold_by_group']['Std']['5']:,} Std and "
+            f"{audit['rows_over_threshold_by_group']['ToU']['5']:,} ToU readings are above 5 kWh",
+            f"{audit['zero_rows']:,} zero readings",
+            f"{houses['households_with_no_zero']:,} households never read zero",
+            f"missing {100 * missing['p50']:.2f} percent of its span, the 99th percentile "
+            f"{100 * missing['p99']:.1f} percent, and the worst {100 * missing['p100']:.0f} percent",
+            f"{over['0.01']} households miss more than 1 percent, {over['0.05']} more than 5 percent and "
+            f"{over['0.1']} more than 10 percent",
+            *ratios,
+            f"{kept['Std']['enough_in_both']:,} of {kept['Std']['any_reading_2013']:,} Std households and "
+            f"{kept['ToU']['enough_in_both']:,} of {kept['ToU']['any_reading_2013']:,} ToU",
+        ],
+        "docs/data_audit.md",
+    )
